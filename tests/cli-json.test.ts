@@ -4,6 +4,7 @@ import path from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createProgram } from '../src/cli/index';
 import { logger } from '../src/core/logger';
+import { createJob, updateJobStatus } from '../src/core/tracker';
 
 describe('CLI --json flag handling and pure stdout JSON output', () => {
   const originalConfigDir = process.env.KINDLE_BRIDGE_CONFIG_DIR;
@@ -79,5 +80,26 @@ describe('CLI --json flag handling and pure stdout JSON output', () => {
 
     expect(logSpy).toHaveBeenCalledTimes(1);
     expect(String(logSpy.mock.calls[0][0])).toBe('restored stdout info');
+  });
+
+  it('rejects confirming a failed setup_test job and never marks capability ready', async () => {
+    const failedJob = createJob('/tmp/test.epub', 'Test Book', 'Author', 'setup_test');
+    updateJobStatus(failedJob.jobId, 'failed', 'network error');
+
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const program = createProgram();
+
+    await program.parseAsync(['node', 'kindle', '--json', 'confirm', failedJob.jobId]);
+
+    expect(process.exitCode).toBe(2);
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    const parsed = JSON.parse(String(logSpy.mock.calls[0][0])) as {
+      ok: boolean;
+      status?: string;
+      error?: { code: string; message: string };
+    };
+    expect(parsed.ok).toBe(false);
+    expect(parsed.status).toBe('failed');
+    expect(parsed.error?.message).toContain('尚未被邮件服务商接收');
   });
 });

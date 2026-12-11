@@ -1,19 +1,13 @@
 import fs from 'fs';
 import { loadConfig, getConfigPath } from './config';
-import { loadCredentials } from './credentials';
+import { hasCompleteCredentials, loadCredentials } from './credentials';
 import { CapabilityStatus } from '../types';
 
 export function getCapabilityStatus(): CapabilityStatus {
   const configExists = fs.existsSync(getConfigPath());
   const config = loadConfig();
   const credentials = loadCredentials();
-  const credentialsAvailable = !!(
-    credentials?.smtpHost
-    && credentials.smtpPort
-    && credentials.smtpUser
-    && credentials.smtpPass
-    && credentials.kindleEmail
-  );
+  const credentialsAvailable = hasCompleteCredentials(credentials);
 
   let state = config.capabilityState;
   let nextAction: string | undefined;
@@ -23,7 +17,7 @@ export function getCapabilityStatus(): CapabilityStatus {
     nextAction = '运行 kindle setup，由 Agent 完成首次配置与测试投递';
   } else if (!credentialsAvailable) {
     state = 'needs_reauth';
-    nextAction = '重新运行 kindle setup，更新邮箱授权码';
+    nextAction = '重新运行 kindle setup，更新邮箱授权码或应用专用密码';
   } else if (!config.connectedAt) {
     state = 'needs_repair';
     nextAction = '运行 kindle doctor 检查内部状态，再重新运行 kindle setup';

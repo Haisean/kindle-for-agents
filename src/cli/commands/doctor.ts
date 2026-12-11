@@ -5,12 +5,13 @@ import { loadConfig, getConfigPath } from '../../core/config';
 import {
   ensureCredentialStorageSupported,
   getCredentialStorageDescription,
+  hasCompleteCredentials,
   loadCredentials
 } from '../../core/credentials';
 import { getJobsDir, listRecentJobs } from '../../core/tracker';
 import { logger } from '../../core/logger';
 import { getProductTempDir } from '../../core/paths';
-import { EmailTransport } from '../../transport/email';
+import { createTransport } from '../../transport';
 import { MachineOutput } from '../../types';
 import { getCapabilityStatus } from '../../core/capability';
 
@@ -89,13 +90,7 @@ export function registerDoctorCommand(program: Command) {
       // 2. Credentials Store Check
       try {
         const creds = loadCredentials();
-        const complete = !!(
-          creds?.smtpHost &&
-          creds.smtpPort &&
-          creds.smtpUser &&
-          creds.smtpPass &&
-          creds.kindleEmail
-        );
+        const complete = hasCompleteCredentials(creds);
         if (complete) {
           checks.push({
             name: '系统凭据读取',
@@ -103,7 +98,7 @@ export function registerDoctorCommand(program: Command) {
             message: `${getCredentialStorageDescription()}中的凭据读取成功`
           });
 
-          const transportAvailable = await new EmailTransport(creds!).verify();
+          const transportAvailable = await createTransport(creds!).verify();
           checks.push({
             name: '发送通道连通性',
             passed: transportAvailable,

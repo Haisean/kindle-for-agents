@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title description">
+  <title id="title">Gmail 绑定最短路径（防剪贴板失效）</title>
+  <desc id="description">先核对 Amazon 可信发件人并打开本地隐藏终端，再打开 Google 应用专用密码页面创建并选中复制 16 位字母，立刻粘贴进已打开的终端。</desc>
+  <defs>
+    <style>
+      text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; fill: #16243b; }
+      .title { font-size: 34px; font-weight: 700; }
+      .step { font-size: 24px; font-weight: 700; }
+      .body { font-size: 20px; fill: #354660; }
+      .small { font-size: 18px; fill: #354660; }
+      .url { font-size: 20px; fill: #15569e; }
+      .panel { fill: #f6faff; stroke: #c4d6eb; stroke-width: 2; }
+      .fallback { fill: #fff9ed; stroke: #dfc386; stroke-width: 2; }
+      .rule { stroke: #c4d6eb; stroke-width: 2; }
+      .arrow { fill: none; stroke: #2966a5; stroke-width: 3; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#2966a5"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="840" fill="#fff"/>
+  <text x="52" y="60" class="title">Gmail 绑定最短路径（防剪贴板失效）</text>
+  <text x="52" y="96" class="body">先把 Amazon 设置和本地隐藏终端准备好，最后一步创建应用专用密码并立刻粘贴。</text>
+
+  <rect x="52" y="126" width="1096" height="156" rx="16" class="panel"/>
+  <text x="80" y="168" class="step">1　先核对 Amazon 可信发件人并打开本地隐藏终端</text>
+  <text x="80" y="206" class="url">https://www.amazon.com/hz/mycd/myx</text>
+  <text x="80" y="242" class="body">打开 Preferences → Personal Document Settings，记下 @kindle.com 地址并把 Gmail 加入 Approved List。</text>
+  <text x="80" y="270" class="small">随后让本地隐藏终端窗口先弹出就绪，再进入第 2 步。</text>
+
+  <path d="M351 282 V320" class="arrow"/>
+  <path d="M921 282 V320" class="arrow"/>
+
+  <rect x="52" y="330" width="598" height="260" rx="16" class="panel"/>
+  <text x="80" y="372" class="step">2　打开 Google 应用专用密码并创建</text>
+  <text x="80" y="406" class="url">https://myaccount.google.com/apppasswords</text>
+  <path d="M80 422 H622" class="rule"/>
+  <text x="80" y="458" class="body">应用名称（App name）</text>
+  <rect x="80" y="472" width="345" height="46" rx="8" fill="#fff" stroke="#a5bbd5" stroke-width="2"/>
+  <text x="98" y="502" class="body">Kindle for Agents</text>
+  <rect x="440" y="472" width="182" height="46" rx="8" fill="#dbeaff"/>
+  <text x="465" y="502" class="body">创建（Create）</text>
+  <text x="80" y="556" class="small">Google 弹窗没有“复制”按钮：用鼠标选中 16 个字母按 ⌘+C / Ctrl+C。</text>
+
+  <rect x="684" y="330" width="464" height="260" rx="16" class="fallback"/>
+  <text x="712" y="372" class="step">两步验证尚未开启时</text>
+  <text x="712" y="410" class="url">https://myaccount.google.com/security</text>
+  <text x="712" y="448" class="small">安全性与登录（Security &amp; sign-in）</text>
+  <text x="712" y="482" class="small">→ 您的 Google 账号登录选项</text>
+  <text x="712" y="516" class="small">→ 两步验证（2-Step Verification）</text>
+  <text x="712" y="552" class="small">开启后直接返回第 2 步网址。工作账号受限时联系管理员。</text>
+
+  <path d="M351 590 V628" class="arrow"/>
+
+  <rect x="52" y="638" width="1096" height="150" rx="16" class="panel"/>
+  <text x="80" y="680" class="step">3　立刻粘贴进已打开的隐藏终端（切勿发到聊天）</text>
+  <text x="80" y="718" class="body">切到已打开的本地终端按 ⌘+V / Ctrl+V 再按 Enter（带空格也没关系，输入不会显示）。</text>
+  <text x="80" y="754" class="small">看到测试书发送成功后再回 Google 弹窗点“完成”（Done）；之后在 Kindle 确认收书。</text>
+</svg>

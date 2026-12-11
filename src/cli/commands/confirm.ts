@@ -1,5 +1,6 @@
 import { Command } from 'commander';
-import { saveConfig } from '../../core/config';
+import { loadConfig, saveConfig } from '../../core/config';
+import { hasCompleteCredentials, loadCredentials } from '../../core/credentials';
 import { getJob, listRecentJobs, updateJobStatus } from '../../core/tracker';
 import { logger } from '../../core/logger';
 import { ExitCodes, KindleErrorCode, MachineOutput } from '../../types';
@@ -38,6 +39,42 @@ export function registerConfirmCommand(program: Command): void {
         outputResult(error, isJson);
         process.exitCode = ExitCodes[KindleErrorCode.INVALID_PARAMS];
         return;
+      }
+
+      if (target.status !== 'provider_accepted' && target.status !== 'amazon_accepted') {
+        const error: MachineOutput = {
+          ok: false,
+          jobId: target.jobId,
+          status: target.status,
+          error: {
+            code: KindleErrorCode.INVALID_PARAMS,
+            message: target.status === 'device_confirmed'
+              ? `任务 ${target.jobId} 已经确认过设备收书，无需重复确认`
+              : `任务 ${target.jobId} 当前状态为 ${target.status}（尚未被邮件服务商接收），不能标记为设备已收到`
+          }
+        };
+        outputResult(error, isJson);
+        process.exitCode = ExitCodes[KindleErrorCode.INVALID_PARAMS];
+        return;
+      }
+
+      if (target.kind === 'setup_test') {
+        const config = loadConfig();
+        const creds = loadCredentials();
+        if (!config.connectedAt || !hasCompleteCredentials(creds)) {
+          const error: MachineOutput = {
+            ok: false,
+            jobId: target.jobId,
+            status: 'failed',
+            error: {
+              code: KindleErrorCode.CONFIG_MISSING,
+              message: '本机尚未保存有效的发送配置或凭据，请先重新完成 kindle setup 测试投递后再确认'
+            }
+          };
+          outputResult(error, isJson);
+          process.exitCode = ExitCodes[KindleErrorCode.CONFIG_MISSING];
+          return;
+        }
       }
 
       const confirmedAt = new Date().toISOString();

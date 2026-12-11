@@ -10,7 +10,7 @@ const ConfigSchema = z.object({
   amazonRegion: z.string().default('amazon.com'),
   kindleAddressMasked: z.string().optional(),
   transport: z.enum(['user-oauth', 'smtp', 'relay']).default('user-oauth'),
-  provider: z.literal('qq').optional(),
+  provider: z.enum(['qq', 'gmail']).optional(),
   capabilityState: z.enum([
     'needs_setup',
     'awaiting_device_confirmation',

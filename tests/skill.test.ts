@@ -61,6 +61,20 @@ describe('Kindle skills architecture', () => {
     expect(
       fs.existsSync(path.join(setupRoot, 'assets', 'qq-manual-guide.svg'))
     ).toBe(true);
+    expect(
+      fs.existsSync(path.join(setupRoot, 'assets', 'gmail-manual-guide.svg'))
+    ).toBe(true);
+
+    const gmailStateMachine = fs.readFileSync(
+      path.join(setupRoot, 'references', 'gmail-state-machine.md'),
+      'utf-8'
+    );
+
+    expect(setupText).toContain('references/gmail-state-machine.md');
+    expect(setupText).toContain('https://myaccount.google.com/apppasswords');
+    expect(gmailStateMachine).toContain('kindle setup --open-terminal --provider gmail');
+    expect(gmailStateMachine).toContain('应用专用密码已粘贴');
+    expect(gmailStateMachine).toContain('Kindle已收到');
   });
 
   it('keeps daily delivery small and routes setup instead of duplicating it', () => {

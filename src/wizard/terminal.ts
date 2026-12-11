@@ -1,9 +1,12 @@
 import { spawnSync } from 'child_process';
 
 export interface MacSetupTerminalOptions {
+  provider?: 'qq' | 'gmail';
   smtpUser: string;
   kindleEmail: string;
   region?: string;
+  smtpHost?: string;
+  smtpPort?: number;
 }
 
 export function quotePosixShellArg(value: string): string {
@@ -11,11 +14,12 @@ export function quotePosixShellArg(value: string): string {
 }
 
 export function buildMacSetupCommand(options: MacSetupTerminalOptions): string {
+  const provider = options.provider || 'qq';
   const args = [
     'kindle',
     'setup',
     '--provider',
-    'qq',
+    provider,
     '--agent-assisted',
     '--test-send-confirmed',
     '--smtp-user',
@@ -25,6 +29,13 @@ export function buildMacSetupCommand(options: MacSetupTerminalOptions): string {
     '--region',
     options.region || 'amazon.com'
   ];
+
+  if (options.smtpHost) {
+    args.push('--smtp-host', options.smtpHost);
+  }
+  if (options.smtpPort) {
+    args.push('--smtp-port', String(options.smtpPort));
+  }
 
   return args.map(quotePosixShellArg).join(' ');
 }

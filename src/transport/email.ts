@@ -3,6 +3,25 @@ import { loadCredentials, CredentialStore } from '../core/credentials';
 import { logger, maskEmail } from '../core/logger';
 import { DeliveryResult, SendEmailOptions, Transport } from './types';
 
+function formatSmtpErrorMessage(error: unknown, host: string, port: number): string {
+  const err = error as Error & { code?: string };
+  const rawMessage = err?.message || 'SMTP 连接失败';
+  const code = err?.code || '';
+  const isNetworkOrTlsBlock = (
+    code === 'ESOCKET'
+    || code === 'ETIMEDOUT'
+    || code === 'ECONNRESET'
+    || code === 'ECONNREFUSED'
+    || /disconnected before secure TLS connection was established|Greeting never received|Connection timeout|socket close|ECONNRESET|ETIMEDOUT|ECONNREFUSED/i.test(rawMessage)
+  );
+
+  if (isNetworkOrTlsBlock) {
+    return `${rawMessage}（无法建立到 ${host}:${port} 的安全连接：当前网络或代理节点可能拦截了 SMTP 端口 465/587，请切换允许 SMTP 出站的代理节点、放行 ${host} 直连，或尝试 --smtp-port 587）`;
+  }
+
+  return rawMessage;
+}
+
 export class EmailTransport implements Transport {
   private creds: CredentialStore | null = null;
 
@@ -45,6 +64,8 @@ export class EmailTransport implements Transport {
   }
 
   async send(options: SendEmailOptions): Promise<DeliveryResult> {
+    const host = this.creds?.smtpHost || 'smtp.gmail.com';
+    const port = this.creds?.smtpPort || 587;
     try {
       const transporter = this.getTransporter();
       const fromAddr = this.creds?.smtpUser || 'kindle-for-agents@local';
@@ -75,7 +96,7 @@ export class EmailTransport implements Transport {
         providerAcceptedTime: new Date().toISOString()
       };
     } catch (error) {
-      const errMsg = (error as Error).message;
+      const errMsg = formatSmtpErrorMessage(error, host, port);
       logger.error(`❌ 邮件发送失败: ${errMsg}`);
       return {
         success: false,

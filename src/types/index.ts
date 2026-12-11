@@ -42,13 +42,15 @@ export const ExitCodes: Record<KindleErrorCode, number> = {
   [KindleErrorCode.UNKNOWN]: 1
 };
 
+export type MailProvider = 'qq' | 'gmail';
+
 export interface KindleConfig {
   version: number;
   setupVersion: number;
   amazonRegion: string;
   kindleAddressMasked?: string;
   transport: 'user-oauth' | 'smtp' | 'relay';
-  provider?: 'qq';
+  provider?: MailProvider;
   capabilityState: CapabilityState;
   deviceVerified: boolean;
   defaultAuthor: string;

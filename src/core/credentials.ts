@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { spawnSync } from 'child_process';
+import { MailProvider } from '../types';
 import { getConfigDir } from './config';
 
 interface EncryptedCredentialPayload {
@@ -12,12 +13,27 @@ interface EncryptedCredentialPayload {
 }
 
 export interface CredentialStore {
+  transport?: 'smtp' | 'user-oauth';
+  provider?: MailProvider;
   smtpHost?: string;
   smtpPort?: number;
   smtpUser?: string;
   smtpPass?: string;
   oauthRefreshToken?: string;
   kindleEmail?: string;
+}
+
+export function hasCompleteCredentials(creds: CredentialStore | null | undefined): boolean {
+  if (!creds || !creds.kindleEmail) {
+    return false;
+  }
+
+  return Boolean(
+    creds.smtpHost
+    && creds.smtpPort
+    && creds.smtpUser
+    && creds.smtpPass
+  );
 }
 
 export function getCredentialsPath(): string {

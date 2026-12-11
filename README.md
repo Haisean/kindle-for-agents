@@ -24,7 +24,10 @@
 
 - **输入格式**：`.md`、`.txt`、`.html`、`.epub`（输出为可重排 EPUB；Markdown/HTML 支持 GFM 表格、代码块及本地相对路径图片自动打包）
 - **操作系统**：Windows 10/11、macOS（需 Node.js LTS 22 / 24）
-- **发件邮箱**：Agent 引导向导默认支持 QQ 邮箱（使用 SMTP 授权码）；手动运行 `kindle setup` 也支持 163、Gmail、Outlook 等自定义 SMTP 邮箱
+- **发件邮箱**：
+  - **QQ 邮箱**（`--provider qq`）：Agent 引导向导 + 16 位 SMTP 授权码（`smtp.qq.com:465`）
+  - **Gmail / Google Workspace**（`--provider gmail`）：Agent 引导向导 + 16 位应用专用密码（需开启 Google 两步验证，`smtp.gmail.com:465`）
+  - 也支持手动运行 `kindle setup` 配置 163 等其他标准 SMTP 邮箱（注：个人 Outlook / Hotmail 已停用传统 SMTP 密码认证，暂不纳入内置向导）
 - **Kindle 账户**：基于仍在正常运营的国际 Amazon Send-to-Kindle 邮箱通道（默认 `amazon.com`，可通过 [Amazon 管理内容与设备](https://www.amazon.com/hz/mycd/myx) 配置可信发件人，支持通过 `--region` 指定 `amazon.co.jp`、`amazon.co.uk`、`amazon.de` 等站点；**不支持已停运的中国区 `Amazon.cn`**）
 
 ---
@@ -42,7 +45,7 @@
 
 1. 先识别当前操作系统，再运行对应安装脚本：Windows 运行 `scripts/bootstrap.ps1`，macOS 运行 `scripts/bootstrap.sh`（不要跨系统执行）。
 2. 安装脚本会自动安装全局 `kindle` 命令，并将 4 个内置 Skills 同步至 `~/.agents/skills/`（若本机存在 `~/.claude/skills/` 或 `~/.gemini/config/skills/` 也会自动同步）。
-3. 安装完成后检查 `kindle --json capability`；若未就绪，按 [`skills/kindle-setup/SKILL.md`](skills/kindle-setup/SKILL.md) 连续引导 QQ 邮箱、Amazon 可信发件人（默认 `amazon.com`，可通过 `--region` 指定其他国际站点）、测试投递与实机确认。
+3. 安装完成后检查 `kindle --json capability`；若未就绪，按 [`skills/kindle-setup/SKILL.md`](skills/kindle-setup/SKILL.md) 选择发件邮箱（QQ 邮箱或 Gmail / Google Workspace），连续引导邮箱授权、Amazon 可信发件人（默认 `amazon.com`，可通过 `--region` 指定其他国际站点）、测试投递与实机确认。
 4. 测试邮件被服务商接收（`provider_accepted`）不等于部署完成；需等用户在 Kindle 上确认收到测试书后执行 `kindle --json confirm <jobId>`，直至 `kindle --json capability` 返回 `data.state: "ready"` 且 `data.ready: true`。
 
 </details>
@@ -61,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
 bash ./scripts/bootstrap.sh
 ```
 
-脚本会为当前用户安装全局 `kindle` 命令，并将 4 个内置 Skills 同步到 `~/.agents/skills/`（若本机已安装 Claude Code / Gemini 等 Agent 宿主，也会自动同步至 `~/.claude/skills/` 与 `~/.gemini/config/skills/`）。首次使用可运行 `kindle setup` 进行通用 SMTP 配置（QQ 邮箱用户也可运行 `kindle setup --provider qq` 启动引导向导），并在真实 Kindle / Kindle App 收到测试书后执行：
+脚本会为当前用户安装全局 `kindle` 命令，并将 4 个内置 Skills 同步到 `~/.agents/skills/`（若本机已安装 Claude Code / Gemini 等 Agent 宿主，也会自动同步至 `~/.claude/skills/` 与 `~/.gemini/config/skills/`）。首次使用可运行 `kindle setup` 进行通用 SMTP 配置，或直接指定邮箱向导（`kindle setup --provider qq`、`kindle setup --provider gmail`），并在真实 Kindle / Kindle App 收到测试书后执行：
 
 ```bash
 kindle --json confirm <jobId>
@@ -128,7 +131,7 @@ kindle --json send "<文档绝对路径>"
   - 配置：Windows `%APPDATA%\kindle-bridge` ｜ macOS `~/Library/Application Support/kindle-bridge`
   - 缓存与任务：Windows `%LOCALAPPDATA%\kindle-bridge` ｜ macOS `~/Library/Caches/kindle-bridge`
   - 临时转换目录：EPUB 转换产生的临时文件均隔离存放在系统缓存目录中（Windows `%LOCALAPPDATA%\kindle-bridge\temp` ｜ macOS `~/Library/Caches/kindle-bridge/temp`），不会污染你的当前工作目录。
-- **交互边界**：Amazon 登录、OTP、验证码及 QQ 安全验证均只由用户在官方页面完成，不经由项目服务器中转。
+- **交互边界**：Amazon 登录、OTP、验证码、QQ 安全验证与 Google 通行密钥/两步验证均只由用户在官方页面完成，不经由项目服务器中转。
 
 ---
 

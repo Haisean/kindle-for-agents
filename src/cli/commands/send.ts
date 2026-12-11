@@ -7,7 +7,7 @@ import { createJob, updateJobStatus } from '../../core/tracker';
 import { parseInputFile } from '../../converter/parser';
 import { buildEpub } from '../../converter/epub-builder';
 import { validateEpub } from '../../converter/validator';
-import { EmailTransport } from '../../transport/email';
+import { createTransport } from '../../transport';
 import { logger } from '../../core/logger';
 import { getProductTempDir } from '../../core/paths';
 import { ExitCodes, KindleErrorCode, MachineOutput } from '../../types';
@@ -163,7 +163,7 @@ export function registerSendCommand(program: Command) {
 
         // 4. Executing Delivery Transport
         updateJobStatus(job.jobId, 'submitted', '正在通过邮件服务提交文档到 Send-to-Kindle...');
-        const transport = new EmailTransport(creds!);
+        const transport = createTransport(creds!);
 
         const deliveryRes = await transport.send({
           to: creds!.kindleEmail!,
