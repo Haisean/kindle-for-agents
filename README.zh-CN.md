@@ -40,7 +40,7 @@ Kindle for Agents 将本地文档（Markdown、TXT、HTML、EPUB）转换为结�
 
 将以下指令发送给你的 AI Agent：
 
-> 请克隆 `https://github.com/haisean996/kindle-for-agents`，阅读 README，并帮我部署本机 Kindle 投递能力。部署完成以 `kindle --json capability` 返回 `ready: true` 为准。
+> 请克隆 `https://github.com/Haisean/kindle-for-agents`，阅读 README，并帮我部署本机 Kindle 投递能力。部署完成以 `kindle --json capability` 返回 `ready: true` 为准。
 
 <details>
 <summary>Agent 执行约定</summary>
@@ -161,7 +161,7 @@ GitHub Actions 会在 Pull Request 与 `main` 分支更新时，于 **Windows �
 
 ## 问题反馈与许可
 
-- 安装、配置、转换或投递缺陷请通过 [Bug Report 模板](https://github.com/haisean996/kindle-for-agents/issues/new?template=bug_report.yml) 提交；其他建议请前往 [Issues](https://github.com/haisean996/kindle-for-agents/issues)。
+- 安装、配置、转换或投递缺陷请通过 [Bug Report 模板](https://github.com/Haisean/kindle-for-agents/issues/new?template=bug_report.yml) 提交；其他建议请前往 [Issues](https://github.com/Haisean/kindle-for-agents/issues)。
 - 提交前可运行 `kindle --json doctor` 辅助定位。**发帖前请删除邮箱地址、系统用户名、本地路径与任务 ID，切勿提交密码、授权码、应用专用密码、OTP 或二维码内容。**
 
 基于 [MIT License](LICENSE) 开源。

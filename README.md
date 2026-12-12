@@ -40,7 +40,7 @@ Kindle for Agents converts local documents (Markdown, TXT, HTML, EPUB) into vali
 
 Provide the following instruction to your AI agent:
 
-> Clone `https://github.com/haisean996/kindle-for-agents`, read the README, and deploy the local Kindle delivery capability. Setup is complete only when `kindle --json capability` returns `ready: true`.
+> Clone `https://github.com/Haisean/kindle-for-agents`, read the README, and deploy the local Kindle delivery capability. Setup is complete only when `kindle --json capability` returns `ready: true`.
 
 <details>
 <summary>Agent execution contract</summary>
@@ -161,7 +161,7 @@ GitHub Actions runs installation, build, unit tests, and `npm pack --dry-run` on
 
 ## Issue Reporting and License
 
-- Report installation, setup, conversion, or delivery defects using the [Bug Report template](https://github.com/haisean996/kindle-for-agents/issues/new?template=bug_report.yml). Use [Issues](https://github.com/haisean996/kindle-for-agents/issues) for other feedback.
+- Report installation, setup, conversion, or delivery defects using the [Bug Report template](https://github.com/Haisean/kindle-for-agents/issues/new?template=bug_report.yml). Use [Issues](https://github.com/Haisean/kindle-for-agents/issues) for other feedback.
 - Before opening an issue, you may run `kindle --json doctor` for diagnostics. **Remove email addresses, OS usernames, local paths, and job IDs before posting, and never submit passwords, authorization codes, App Passwords, OTPs, or QR contents.**
 
 Licensed under the [MIT License](LICENSE).

@@ -29,16 +29,16 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/haisean996/kindle-for-agents.git"
+    "url": "git+https://github.com/Haisean/kindle-for-agents.git"
   },
-  "homepage": "https://github.com/haisean996/kindle-for-agents#readme",
+  "homepage": "https://github.com/Haisean/kindle-for-agents#readme",
   "bugs": {
-    "url": "https://github.com/haisean996/kindle-for-agents/issues"
+    "url": "https://github.com/Haisean/kindle-for-agents/issues"
   },
   "publishConfig": {
     "access": "public"
   },
-  "author": "haisean996",
+  "author": "Haisean",
   "license": "MIT",
   "dependencies": {
     "cheerio": "^1.0.0",

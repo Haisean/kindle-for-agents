@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Documentation & Security Boundaries
-    url: https://github.com/haisean996/kindle-for-agents#security-and-privacy
+    url: https://github.com/Haisean/kindle-for-agents#security-and-privacy
     about: Review supported providers, credential storage boundaries, and device confirmation requirements before opening an issue.
