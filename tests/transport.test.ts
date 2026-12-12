@@ -12,7 +12,7 @@ describe('Email Transport Layer', () => {
     });
 
     expect(res.success).toBe(false);
-    expect(res.error).toContain('未检测到有效的 SMTP');
+    expect(res.error).toContain('No valid SMTP transport credentials');
   });
 
   it('adds proxy/port guidance when SMTP TLS handshake disconnects before auth', async () => {
@@ -43,7 +43,7 @@ describe('Email Transport Layer', () => {
 
       expect(res.success).toBe(false);
       expect(res.error).toContain('smtp.gmail.com:465');
-      expect(res.error).toContain('SMTP 端口 465/587');
+      expect(res.error).toContain('SMTP ports 465/587');
     } finally {
       spy.mockRestore();
     }

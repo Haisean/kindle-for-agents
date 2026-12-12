@@ -29,7 +29,7 @@ export function createJob(
     author,
     status: 'created',
     verified: false,
-    message: '任务已创建',
+    message: 'Job created',
     createdAt: now,
     updatedAt: now
   };

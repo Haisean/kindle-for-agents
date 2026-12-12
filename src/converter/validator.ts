@@ -8,7 +8,7 @@ export async function validateEpub(epubFilePath: string): Promise<ValidationResu
   if (!fs.existsSync(epubFilePath)) {
     return {
       valid: false,
-      issues: [{ severity: 'error', message: `EPUB 文件不存在: ${epubFilePath}` }]
+      issues: [{ severity: 'error', message: `EPUB file not found: ${epubFilePath}` }]
     };
   }
 
@@ -19,22 +19,22 @@ export async function validateEpub(epubFilePath: string): Promise<ValidationResu
     // 1. Check mimetype file
     const mimetypeFile = zip.file('mimetype');
     if (!mimetypeFile) {
-      issues.push({ severity: 'error', message: '缺少 mimetype 文件' });
+      issues.push({ severity: 'error', message: 'Missing mimetype file' });
     } else {
       const mimeText = (await mimetypeFile.async('string')).trim();
       if (mimeText !== 'application/epub+zip') {
-        issues.push({ severity: 'error', message: `mimetype 内容无效: "${mimeText}"，应为 "application/epub+zip"` });
+        issues.push({ severity: 'error', message: `Invalid mimetype content: "${mimeText}" (expected "application/epub+zip")` });
       }
     }
 
     // 2. Check META-INF/container.xml
     const containerFile = zip.file('META-INF/container.xml');
     if (!containerFile) {
-      issues.push({ severity: 'error', message: '缺少 META-INF/container.xml 文件' });
+      issues.push({ severity: 'error', message: 'Missing META-INF/container.xml' });
     } else {
       const containerText = await containerFile.async('string');
       if (!containerText.includes('full-path="OEBPS/content.opf"') && !containerText.includes('full-path=')) {
-        issues.push({ severity: 'error', message: 'META-INF/container.xml 中未包含有效 rootfile 路径' });
+        issues.push({ severity: 'error', message: 'META-INF/container.xml does not declare a valid rootfile path' });
       }
     }
 
@@ -52,23 +52,23 @@ export async function validateEpub(epubFilePath: string): Promise<ValidationResu
       zip.file('content.opf') ||
       (anyOpf ? zip.file(anyOpf) : null);
     if (!opfFile) {
-      issues.push({ severity: 'error', message: '缺少 OPF 包定义文件' });
+      issues.push({ severity: 'error', message: 'Missing OPF package document' });
     } else {
       const opfText = await opfFile.async('string');
       if (!opfText.includes('<dc:language>') && !opfText.includes('<dc:language ')) {
-        issues.push({ severity: 'error', message: 'OPF 元数据中缺少语言标记 <dc:language>' });
+        issues.push({ severity: 'error', message: 'OPF metadata is missing <dc:language>' });
       }
       if (!opfText.includes('<dc:title>') && !opfText.includes('<dc:title ')) {
-        issues.push({ severity: 'error', message: 'OPF 元数据中缺少标题标记 <dc:title>' });
+        issues.push({ severity: 'error', message: 'OPF metadata is missing <dc:title>' });
       }
       if (!opfText.includes('<manifest>') || !opfText.includes('<spine')) {
-        issues.push({ severity: 'error', message: 'OPF 文件缺少 manifest 或 spine 节点' });
+        issues.push({ severity: 'error', message: 'OPF document is missing <manifest> or <spine>' });
       }
     }
   } catch (err) {
     issues.push({
       severity: 'error',
-      message: `EPUB 无法解压或包含坏块: ${(err as Error).message}`
+      message: `Failed to read or decompress EPUB archive: ${(err as Error).message}`
     });
   }
 

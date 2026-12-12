@@ -1,5 +1,5 @@
-name: Bug 报告
-description: 报告 Kindle for Agents 的安装、配置、转换或投送问题
+name: Bug Report
+description: Report an installation, setup, conversion, or delivery issue in Kindle for Agents
 title: "[Bug]: "
 labels:
   - bug
@@ -7,89 +7,89 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢反馈。请只提供复现问题所需的信息。
+        Provide only the information required to reproduce the issue.
 
-        **不要粘贴 QQ 密码、邮箱授权码、Amazon 登录信息、OTP、验证码、二维码内容或其他凭据。**
+        **Do not paste mailbox passwords, SMTP authorization codes, Gmail App Passwords, Amazon login details, OTPs, CAPTCHAs, QR contents, or any other credentials.**
 
   - type: dropdown
     id: operating-system
     attributes:
-      label: 操作系统
+      label: Operating System
       options:
         - Windows 11
         - Windows 10
         - macOS
-        - 其他
+        - Other
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: Kindle for Agents 版本
-      description: 请粘贴 `kindle --version` 的输出，或填写所用提交的 commit SHA。
-      placeholder: 例如：0.3.0
+      label: Kindle for Agents Version
+      description: Paste the output of `kindle --version`, or enter the commit SHA.
+      placeholder: e.g., 0.3.0
     validations:
       required: true
 
   - type: dropdown
     id: stage
     attributes:
-      label: 出现问题的阶段
+      label: Stage Where Issue Occurred
       options:
-        - 安装或升级
-        - 首次配置
-        - EPUB 转换或 dry-run
-        - 邮件服务商投送
-        - Kindle 设备或 App 接收
-        - 状态查询或确认
-        - 其他
+        - Installation or upgrade
+        - First-run setup
+        - EPUB conversion or dry-run
+        - Mail provider delivery
+        - Kindle device or app receipt
+        - Job status or confirmation
+        - Other
     validations:
       required: true
 
   - type: textarea
     id: reproduction
     attributes:
-      label: 复现步骤
-      description: 请列出从干净起点到问题出现时执行的命令和操作；敏感值请替换为 `<已删除>`。
+      label: Reproduction Steps
+      description: List the exact commands and actions from a clean starting state. Replace sensitive values with `<redacted>`.
       placeholder: |
-        1. 运行……
-        2. 执行……
-        3. 出现……
+        1. Run ...
+        2. Execute ...
+        3. Observe ...
     validations:
       required: true
 
   - type: textarea
     id: expected
     attributes:
-      label: 预期结果
-      description: 你原本期望看到什么？
+      label: Expected Behavior
+      description: State what should have happened.
     validations:
       required: true
 
   - type: textarea
     id: actual
     attributes:
-      label: 实际结果
-      description: 请粘贴完整错误信息或描述实际现象；先删除邮箱地址、本机用户名、文件路径、任务编号和所有凭据。
+      label: Actual Behavior
+      description: Paste the error output or describe the observed behavior after removing email addresses, usernames, local paths, job IDs, and credentials.
     validations:
       required: true
 
   - type: textarea
     id: diagnostics
     attributes:
-      label: 脱敏后的诊断结果
-      description: 可运行 `kindle --json doctor`，填写未通过的检查项及其信息。不要提交未经检查的原始输出。
-      placeholder: 例如：发送通道连通性未通过；已删除本机路径和账号信息。
+      label: Redacted Diagnostics
+      description: Optionally run `kindle --json doctor` and summarize any failing checks. Do not paste unreviewed raw output.
+      placeholder: e.g., SMTP connectivity check failed; local paths and account fields removed.
 
   - type: checkboxes
     id: confirmations
     attributes:
-      label: 提交前确认
+      label: Pre-submission Checks
       options:
-        - label: 我已确认内容中不含密码、邮箱授权码、OTP、验证码、二维码内容或其他凭据。
+        - label: Confirmed that no passwords, authorization codes, App Passwords, OTPs, CAPTCHAs, QR contents, or other credentials are included.
           required: true
-        - label: 我已搜索现有 Issues，未找到相同问题。
+        - label: Checked existing issues for duplicates.
           required: true
-        - label: 如果邮件仅返回 `provider_accepted`，我没有把它当作 Kindle 设备已收到的证明。
+        - label: Understood that `provider_accepted` indicates SMTP server acceptance and not Kindle device receipt.
           required: true

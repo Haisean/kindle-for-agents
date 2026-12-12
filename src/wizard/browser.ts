@@ -16,8 +16,8 @@ export function getBrowserProfileDir(): string {
 
 export function launchAmazonWizard(region: string = AMAZON_REGION): string {
   const amazonUrl = getAmazonSettingsUrl(region);
-  logger.info('🌐 正在使用系统默认浏览器打开 Amazon Send-to-Kindle 设置页...');
-  logger.info(`  目标网址: ${amazonUrl}`);
+  logger.info('Opening Amazon Send-to-Kindle settings in the default browser...');
+  logger.info(`  URL: ${amazonUrl}`);
   openInSystemBrowser(amazonUrl);
   return amazonUrl;
 }

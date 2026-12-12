@@ -52,10 +52,10 @@ describe('Amazon Kindle settings URL', () => {
       UnsupportedAmazonRegionError
     );
     expect(() => getAmazonSettingsUrl('amazon.cn')).toThrow(
-      'Amazon.cn Kindle 服务已停运'
+      'Amazon.cn Kindle service has been discontinued'
     );
     expect(() => getAmazonSettingsUrl('https://www.z.cn')).toThrow(
-      'Amazon.cn Kindle 服务已停运'
+      'Amazon.cn Kindle service has been discontinued'
     );
   });
 

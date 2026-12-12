@@ -45,10 +45,10 @@ function formatUnsupportedAmazonRegionMessage(region: string): string {
   const supportedList = SUPPORTED_AMAZON_REGIONS.join(', ');
 
   if (DISCONTINUED_CN_DOMAINS.has(normalized)) {
-    return `Amazon.cn Kindle 服务已停运（${region}），不再支持中国区 Kindle 管理地址；请改用支持的 Amazon 区域：${supportedList}`;
+    return `Amazon.cn Kindle service has been discontinued (${region}). Use a supported Amazon region: ${supportedList}`;
   }
 
-  return `不支持的 Amazon 区域：${region}。当前支持的区域包括：${supportedList}`;
+  return `Unsupported Amazon region: ${region}. Supported regions: ${supportedList}`;
 }
 
 export class UnsupportedAmazonRegionError extends Error {

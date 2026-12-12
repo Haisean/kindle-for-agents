@@ -9,7 +9,7 @@ describe('EPUB Validator', () => {
   it('should return error for non-existent file', async () => {
     const res = await validateEpub(path.join(__dirname, 'non_existent.epub'));
     expect(res.valid).toBe(false);
-    expect(res.issues[0].message).toContain('不存在');
+    expect(res.issues[0].message).toContain('not found');
   });
 
   it('should resolve OPF from container.xml rootfile outside OEBPS/', async () => {

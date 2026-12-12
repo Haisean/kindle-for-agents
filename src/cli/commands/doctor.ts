@@ -24,9 +24,9 @@ export interface DoctorCheckItem {
 export function registerDoctorCommand(program: Command) {
   program
     .command('doctor')
-    .description('诊断 Kindle for Agents 环境与配置状态')
-    .option('--json', '以机器可读的 JSON 格式输出结果')
-    .option('--debug', '开启调试模式输出详细脱敏日志')
+    .description('Diagnose local environment, credentials, and delivery channel')
+    .option('--json', 'Output machine-readable JSON')
+    .option('--debug', 'Enable verbose redacted debug logs')
     .action(async (_options: { json?: boolean; debug?: boolean }, cmd: Command) => {
       const globalOpts = cmd.optsWithGlobals<{ json?: boolean; debug?: boolean }>();
       const isJson = Boolean(globalOpts.json || program.opts().json);
@@ -39,13 +39,13 @@ export function registerDoctorCommand(program: Command) {
       try {
         ensureCredentialStorageSupported();
         checks.push({
-          name: '操作系统支持',
+          name: 'Platform support',
           passed: true,
-          message: `${process.platform === 'darwin' ? 'macOS' : 'Windows'} 安全凭据能力可用`
+          message: `${process.platform === 'darwin' ? 'macOS' : 'Windows'} secure credential storage is available`
         });
       } catch (err) {
         checks.push({
-          name: '操作系统支持',
+          name: 'Platform support',
           passed: false,
           message: (err as Error).message
         });
@@ -53,11 +53,11 @@ export function registerDoctorCommand(program: Command) {
 
       const capability = getCapabilityStatus();
       checks.push({
-        name: '投送能力状态',
+        name: 'Capability state',
         passed: capability.ready,
         message: capability.ready
-          ? '能力已部署完成，可直接发送'
-          : `能力未就绪 (${capability.state})：${capability.nextAction}`
+          ? 'Capability is ready for routine delivery'
+          : `Capability not ready (${capability.state}): ${capability.nextAction}`
       });
 
       // 1. Internal state check
@@ -66,24 +66,24 @@ export function registerDoctorCommand(program: Command) {
         if (fs.existsSync(configPath)) {
           const config = loadConfig();
           checks.push({
-            name: '内部状态校验',
+            name: 'Configuration state',
             passed: !!config.connectedAt,
             message: config.connectedAt
-              ? '内部状态有效'
-              : '内部状态存在但尚未完成真实连接，请运行 kindle setup'
+              ? 'Configuration is valid'
+              : 'Configuration exists but setup is incomplete. Run kindle setup.'
           });
         } else {
           checks.push({
-            name: '内部状态校验',
+            name: 'Configuration state',
             passed: false,
-            message: '内部状态尚未创建，请运行 kindle setup'
+            message: 'Configuration has not been created. Run kindle setup.'
           });
         }
       } catch (err) {
         checks.push({
-          name: '内部状态校验',
+          name: 'Configuration state',
           passed: false,
-          message: `内部状态损坏: ${(err as Error).message}`
+          message: `Configuration is corrupted: ${(err as Error).message}`
         });
       }
 
@@ -93,31 +93,31 @@ export function registerDoctorCommand(program: Command) {
         const complete = hasCompleteCredentials(creds);
         if (complete) {
           checks.push({
-            name: '系统凭据读取',
+            name: 'Credential storage',
             passed: true,
-            message: `${getCredentialStorageDescription()}中的凭据读取成功`
+            message: `Credentials loaded from ${getCredentialStorageDescription()}`
           });
 
           const transportAvailable = await createTransport(creds!).verify();
           checks.push({
-            name: '发送通道连通性',
+            name: 'Delivery transport',
             passed: transportAvailable,
             message: transportAvailable
-              ? 'SMTP 授权与发送通道可用'
-              : 'SMTP 授权或发送通道不可用，请重新运行 kindle setup'
+              ? 'SMTP authentication and transport verified'
+              : 'SMTP authentication or connectivity failed. Re-run kindle setup.'
           });
         } else {
           checks.push({
-            name: '系统凭据读取',
+            name: 'Credential storage',
             passed: false,
-            message: '未绑定完整发送凭据，请运行 kindle setup'
+            message: 'Complete delivery credentials are not configured. Run kindle setup.'
           });
         }
       } catch (err) {
         checks.push({
-          name: '系统凭据读取',
+          name: 'Credential storage',
           passed: false,
-          message: `凭据库读取失败: ${(err as Error).message}`
+          message: `Failed to read credentials: ${(err as Error).message}`
         });
       }
 
@@ -128,15 +128,15 @@ export function registerDoctorCommand(program: Command) {
         fs.writeFileSync(testFile, 'test', 'utf-8');
         fs.unlinkSync(testFile);
         checks.push({
-          name: '本地存储写权限',
+          name: 'Job storage permissions',
           passed: true,
-          message: `任务存储目录可写 (${jobsDir})`
+          message: `Job directory is writable (${jobsDir})`
         });
       } catch (err) {
         checks.push({
-          name: '本地存储写权限',
+          name: 'Job storage permissions',
           passed: false,
-          message: `存储目录不可写: ${(err as Error).message}`
+          message: `Job directory is not writable: ${(err as Error).message}`
         });
       }
 
@@ -150,15 +150,15 @@ export function registerDoctorCommand(program: Command) {
         fs.writeFileSync(testEpubFile, 'test', 'utf-8');
         fs.unlinkSync(testEpubFile);
         checks.push({
-          name: 'EPUB 临时写权限',
+          name: 'EPUB temp permissions',
           passed: true,
-          message: `EPUB 转换临时目录可写 (${tempDir})`
+          message: `EPUB temporary directory is writable (${tempDir})`
         });
       } catch (err) {
         checks.push({
-          name: 'EPUB 临时写权限',
+          name: 'EPUB temp permissions',
           passed: false,
-          message: `EPUB 临时目录不可写: ${(err as Error).message}`
+          message: `EPUB temporary directory is not writable: ${(err as Error).message}`
         });
       }
 
@@ -167,15 +167,15 @@ export function registerDoctorCommand(program: Command) {
       if (recent.length > 0) {
         const lastJob = recent[0];
         checks.push({
-          name: '最近任务状态',
+          name: 'Latest job status',
           passed: lastJob.status !== 'failed',
-          message: `最近一次任务 [${lastJob.jobId}] 状态: ${lastJob.status} (${lastJob.updatedAt})`
+          message: `Latest job [${lastJob.jobId}] status: ${lastJob.status} (${lastJob.updatedAt})`
         });
       } else {
         checks.push({
-          name: '最近任务状态',
+          name: 'Latest job status',
           passed: true,
-          message: '无历史运行任务'
+          message: 'No job history recorded'
         });
       }
 
@@ -183,17 +183,17 @@ export function registerDoctorCommand(program: Command) {
       const output: MachineOutput<{ checks: DoctorCheckItem[] }> = {
         ok: allPassed,
         status: allPassed ? 'validated' : 'failed',
-        message: allPassed ? '所有环境诊断项均已通过' : '存在未通过的环境诊断项，请按指引修复',
+        message: allPassed ? 'All diagnostic checks passed' : 'One or more diagnostic checks failed',
         data: { checks }
       };
 
       if (isJson) {
         console.log(JSON.stringify(output, null, 2));
       } else {
-        logger.info('🏥 Kindle for Agents 环境诊断:');
+        logger.info('Kindle for Agents diagnostics:');
         checks.forEach(c => {
-          const symbol = c.passed ? '✅' : '❌';
-          logger.info(`  ${symbol} [${c.name}] ${c.message}`);
+          const symbol = c.passed ? 'PASS' : 'FAIL';
+          logger.info(`  [${symbol}] ${c.name}: ${c.message}`);
         });
       }
 

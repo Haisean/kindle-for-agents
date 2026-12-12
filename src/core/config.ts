@@ -20,7 +20,7 @@ const ConfigSchema = z.object({
   ]).default('needs_setup'),
   deviceVerified: z.boolean().default(false),
   defaultAuthor: z.string().default('Kindle for Agents User'),
-  language: z.string().default('zh-CN'),
+  language: z.string().default('en'),
   keepGeneratedEpub: z.boolean().default(false),
   connectedAt: z.string().optional(),
   lastVerifiedAt: z.string().nullable().optional()
@@ -53,7 +53,7 @@ export function loadConfig(): KindleConfig {
     }
     return ConfigSchema.parse(json);
   } catch (error) {
-    throw new Error(`配置文件已损坏或不符合格式: ${configPath}`);
+    throw new Error(`Configuration file is corrupted or invalid: ${configPath}`);
   }
 }
 

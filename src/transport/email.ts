@@ -5,7 +5,7 @@ import { DeliveryResult, SendEmailOptions, Transport } from './types';
 
 function formatSmtpErrorMessage(error: unknown, host: string, port: number): string {
   const err = error as Error & { code?: string };
-  const rawMessage = err?.message || 'SMTP 连接失败';
+  const rawMessage = err?.message || 'SMTP connection failed';
   const code = err?.code || '';
   const isNetworkOrTlsBlock = (
     code === 'ESOCKET'
@@ -16,7 +16,7 @@ function formatSmtpErrorMessage(error: unknown, host: string, port: number): str
   );
 
   if (isNetworkOrTlsBlock) {
-    return `${rawMessage}（无法建立到 ${host}:${port} 的安全连接：当前网络或代理节点可能拦截了 SMTP 端口 465/587，请切换允许 SMTP 出站的代理节点、放行 ${host} 直连，或尝试 --smtp-port 587）`;
+    return `${rawMessage} (Unable to establish a secure connection to ${host}:${port}: the current network or proxy may block outbound SMTP ports 465/587. Switch to a proxy node that permits SMTP egress, allow direct access to ${host}, or try --smtp-port 587.)`;
   }
 
   return rawMessage;
@@ -31,7 +31,7 @@ export class EmailTransport implements Transport {
 
   private getTransporter() {
     if (!this.creds || (!this.creds.smtpHost && !this.creds.smtpUser)) {
-      throw new Error('未检测到有效的 SMTP/邮箱传输凭据，请运行 kindle setup 进行绑定。');
+      throw new Error('No valid SMTP transport credentials found. Run kindle setup to configure delivery.');
     }
 
     const host = this.creds.smtpHost || 'smtp.gmail.com';
@@ -58,7 +58,7 @@ export class EmailTransport implements Transport {
       await transporter.verify();
       return true;
     } catch (error) {
-      logger.warn(`SMTP 凭据连通性验证失败: ${(error as Error).message}`);
+      logger.warn(`SMTP verification failed: ${(error as Error).message}`);
       return false;
     }
   }
@@ -70,11 +70,11 @@ export class EmailTransport implements Transport {
       const transporter = this.getTransporter();
       const fromAddr = this.creds?.smtpUser || 'kindle-for-agents@local';
 
-      logger.info(`📧 正在发送投递邮件...`);
-      logger.info(`  发件人: ${maskEmail(fromAddr)}`);
-      logger.info(`  收件人 (Kindle): ${maskEmail(options.to)}`);
-      logger.info(`  主题: ${options.subject}`);
-      logger.info(`  附件: ${options.attachments.map(a => a.filename).join(', ')}`);
+      logger.info('Submitting delivery email...');
+      logger.info(`  From: ${maskEmail(fromAddr)}`);
+      logger.info(`  To (Kindle): ${maskEmail(options.to)}`);
+      logger.info(`  Subject: ${options.subject}`);
+      logger.info(`  Attachments: ${options.attachments.map(a => a.filename).join(', ')}`);
 
       const info = await transporter.sendMail({
         from: fromAddr,
@@ -88,7 +88,7 @@ export class EmailTransport implements Transport {
         }))
       });
 
-      logger.info(`✅ 邮件发送成功！Message ID: ${info.messageId}`);
+      logger.info(`Email accepted by mail server. Message ID: ${info.messageId}`);
 
       return {
         success: true,
@@ -97,7 +97,7 @@ export class EmailTransport implements Transport {
       };
     } catch (error) {
       const errMsg = formatSmtpErrorMessage(error, host, port);
-      logger.error(`❌ 邮件发送失败: ${errMsg}`);
+      logger.error(`Email delivery failed: ${errMsg}`);
       return {
         success: false,
         error: errMsg

@@ -33,19 +33,19 @@ export function registerConnectCommand(program: Command) {
   program
     .command('connect')
     .alias('setup')
-    .description('配置 Kindle 接收邮箱与 SMTP 发送通道（含测试投递）')
-    .option('--region <region>', 'Amazon Kindle 账户站点（默认 amazon.com）', AMAZON_REGION)
-    .option('--provider <provider>', '邮箱向导，支持 qq、gmail')
-    .option('--smtp-host <host>', 'SMTP 服务器地址 (如 smtp.qq.com, smtp.gmail.com)')
-    .option('--smtp-port <port>', 'SMTP 端口 (如 465, 587)')
-    .option('--smtp-user <user>', '发件邮箱账号 (如 user@qq.com, user@gmail.com)')
-    .option('--kindle-email <email>', 'Kindle 接收邮箱 (如 username@kindle.com)')
-    .option('--browser', '启动浏览器协助定位 Amazon Send-to-Kindle 设置', false)
-    .option('--agent-assisted', 'Agent 已完成浏览器导航与设置核对', false)
-    .option('--test-send-confirmed', '用户已在 Agent 对话中明确同意发送测试书', false)
-    .option('--open-terminal', 'macOS：在可见 Terminal 窗口中打开授权码/应用密码安全输入', false)
-    .option('--json', '以机器可读的 JSON 格式输出结果')
-    .option('--debug', '开启调试模式输出详细脱敏日志')
+    .description('Configure Kindle receiving address, SMTP delivery channel, and test delivery')
+    .option('--region <region>', 'Amazon Kindle marketplace domain', AMAZON_REGION)
+    .option('--provider <provider>', 'Guided mail provider setup (qq, gmail)')
+    .option('--smtp-host <host>', 'SMTP server host (e.g., smtp.gmail.com, smtp.qq.com)')
+    .option('--smtp-port <port>', 'SMTP server port (e.g., 465, 587)')
+    .option('--smtp-user <user>', 'Sender email address (e.g., user@gmail.com, user@qq.com)')
+    .option('--kindle-email <email>', 'Kindle receiving email address (e.g., username@kindle.com)')
+    .option('--browser', 'Open Amazon Send-to-Kindle settings in the system browser', false)
+    .option('--agent-assisted', 'Indicate that browser navigation and settings verification were completed by an agent', false)
+    .option('--test-send-confirmed', 'Indicate that the user explicitly approved test delivery in agent chat', false)
+    .option('--open-terminal', 'macOS: open a visible Terminal window for hidden secret input', false)
+    .option('--json', 'Output machine-readable JSON')
+    .option('--debug', 'Enable verbose redacted debug logs')
     .action(async (options: {
       region?: string;
       provider?: string;
@@ -76,7 +76,7 @@ export function registerConnectCommand(program: Command) {
           rl.on('close', () => {
             if (!settled) {
               settled = true;
-              reject(new Error('交互输入已中断（未检测到可用终端输入），请在可见本地交互式终端中重新运行 kindle setup'));
+              reject(new Error('Interactive input closed (no TTY stdin available). Re-run kindle setup in a visible local interactive terminal.'));
             }
           });
           rl.question(query, answer => {
@@ -110,7 +110,7 @@ export function registerConnectCommand(program: Command) {
             if (!settled) {
               settled = true;
               muted = false;
-              reject(new Error('隐藏密码输入已中断（未检测到可用终端输入），请在可见本地交互式终端中重新运行 kindle setup'));
+              reject(new Error('Hidden secret input closed (no TTY stdin available). Re-run kindle setup in a visible local interactive terminal.'));
             }
           });
           process.stdout.write(query);
@@ -143,7 +143,7 @@ export function registerConnectCommand(program: Command) {
             || !options.kindleEmail
           ) {
             throw new Error(
-              '--open-terminal 必须与支持隐藏终端输入的 --provider（qq 或 gmail）、--agent-assisted、--test-send-confirmed、--smtp-user 和 --kindle-email 一起使用'
+              '--open-terminal requires a terminal-secret --provider (qq or gmail), --agent-assisted, --test-send-confirmed, --smtp-user, and --kindle-email'
             );
           }
           launchMacSetupTerminal({
@@ -156,7 +156,7 @@ export function registerConnectCommand(program: Command) {
           });
           outputResult({
             ok: true,
-            message: '已打开 macOS Terminal 安全输入窗口。授权码或应用专用密码只能粘贴到该窗口，绝不能发送到聊天。'
+            message: 'Opened macOS Terminal for hidden secret entry. Paste the authorization code or App Password only in that window, never in chat.'
           }, isJson);
           return;
         }
@@ -166,7 +166,7 @@ export function registerConnectCommand(program: Command) {
         const amazonSettingsUrl = getAmazonSettingsUrl(amazonRegion);
 
         if (options.testSendConfirmed && !options.agentAssisted) {
-          throw new Error('--test-send-confirmed 只能与 --agent-assisted 一起使用');
+          throw new Error('--test-send-confirmed requires --agent-assisted');
         }
         const requiresSecretTerminal = !providerAdapter || providerAdapter.supportsOpenTerminal;
         if (
@@ -176,15 +176,15 @@ export function registerConnectCommand(program: Command) {
           && !process.stdin.isTTY
         ) {
           throw new Error(
-            'macOS Agent 辅助配置需要可见安全终端。请使用 --open-terminal 重新启动；绝不能在聊天中索要或发送授权码或应用专用密码'
+            'macOS agent-assisted setup requires a visible interactive terminal. Re-run with --open-terminal; never request or send secrets in chat.'
           );
         }
 
         // Option 1: Open Amazon Settings in System Default Browser
         if (options.browser) {
-          logger.info('🌐 已在系统默认浏览器中打开 Amazon Send-to-Kindle 设置页面（可直接复用您已登录的浏览器会话）。');
-          logger.info(`   如果浏览器没有自动打开，请访问: ${amazonSettingsUrl}`);
-          logger.info('   请在 “Manage Your Content and Devices” 页面点击右侧英文标签 “Preferences”，展开 “Personal Document Settings” 查看 Kindle 接收邮箱并核对 “Approved Personal Document E-mail List”。');
+          logger.info('Opening Amazon Send-to-Kindle settings in the default browser.');
+          logger.info(`  URL: ${amazonSettingsUrl}`);
+          logger.info('  On "Manage Your Content and Devices", open "Preferences" -> "Personal Document Settings" to inspect the Kindle address and "Approved Personal Document E-mail List".');
           openInSystemBrowser(amazonSettingsUrl);
         }
 
@@ -220,7 +220,7 @@ export function registerConnectCommand(program: Command) {
               status: 'failed',
               error: {
                 code: KindleErrorCode.INVALID_PARAMS,
-                message: setupRes.cancelMessage || '用户取消了连接配置，未保存凭据，也未发送邮件'
+                message: setupRes.cancelMessage || 'Setup cancelled. No credentials were saved and no email was sent.'
               }
             };
             outputResult(cancelledOutput, isJson);
@@ -235,12 +235,12 @@ export function registerConnectCommand(program: Command) {
           kindleEmail = setupRes.kindleEmail;
           creds = setupRes.credentials;
         } else if (!isJson && (!kindleEmail || !smtpUser || !smtpPass)) {
-          logger.info('\n📝 请填写连接与发送配置 (输入后按回车确认):');
+          logger.info('\nEnter Kindle and SMTP configuration:');
           if (!kindleEmail) {
-            kindleEmail = await askQuestion('1. 请输入您的 Kindle 接收邮箱 (例如 xxxx@kindle.com): ');
+            kindleEmail = await askQuestion('1. Kindle receiving email (e.g., username@kindle.com): ');
           }
           if (!smtpUser) {
-            smtpUser = await askQuestion('2. 请输入您的发件邮箱地址 (例如 user@qq.com / user@gmail.com): ');
+            smtpUser = await askQuestion('2. Sender email address (e.g., user@gmail.com / user@qq.com): ');
           }
           if (
             !smtpHost
@@ -252,11 +252,11 @@ export function registerConnectCommand(program: Command) {
             )
           ) {
             throw new Error(
-              '个人 Outlook / Hotmail 邮箱已停用传统 SMTP 密码认证，暂不支持通过 SMTP 授权码绑定；请改用 QQ 邮箱（--provider qq）或 Gmail（--provider gmail）'
+              'Personal Outlook / Hotmail accounts no longer support basic SMTP password authentication. Use Gmail (--provider gmail) or QQ Mail (--provider qq) instead.'
             );
           }
           if (!smtpPass) {
-            smtpPass = await askSecret('3. 请输入发件邮箱的 SMTP 授权码/应用专用密码（输入内容不会显示）: ');
+            smtpPass = await askSecret('3. Sender SMTP password / App Password / authorization code (input hidden): ');
           }
           if (!smtpHost) {
             if (smtpUser.toLowerCase().includes('@qq.com')) {
@@ -272,7 +272,7 @@ export function registerConnectCommand(program: Command) {
               smtpHost = 'smtp.gmail.com';
               smtpPort = smtpPort || 465;
             } else {
-              smtpHost = await askQuestion('4. 请输入 SMTP 服务器地址 (如 smtp.example.com): ');
+              smtpHost = await askQuestion('4. SMTP server host (e.g., smtp.example.com): ');
             }
           }
         }
@@ -285,7 +285,7 @@ export function registerConnectCommand(program: Command) {
               status: 'failed',
               error: {
                 code: KindleErrorCode.INVALID_PARAMS,
-                message: '必需的连接参数缺失 (Kindle 接收邮箱、发件邮箱及 SMTP 授权密码)'
+                message: 'Missing required connection parameters (Kindle email, sender email, SMTP host, or secret).'
               }
             };
             outputResult(errOutput, isJson);
@@ -312,7 +312,7 @@ export function registerConnectCommand(program: Command) {
             status: 'failed',
             error: {
               code: KindleErrorCode.INVALID_PARAMS,
-              message: 'Kindle 接收邮箱格式无效或缺失（例如 username@kindle.com）'
+              message: 'Invalid or missing Kindle receiving email address (expected format: username@kindle.com).'
             }
           };
           outputResult(errOutput, isJson);
@@ -326,7 +326,7 @@ export function registerConnectCommand(program: Command) {
             status: 'failed',
             error: {
               code: KindleErrorCode.INVALID_PARAMS,
-              message: 'JSON 模式下发送测试书必须显式传入 --agent-assisted --test-send-confirmed，请先取得用户同意'
+              message: 'JSON mode requires explicit --agent-assisted --test-send-confirmed after obtaining user approval.'
             }
           };
           outputResult(errOutput, isJson);
@@ -335,21 +335,21 @@ export function registerConnectCommand(program: Command) {
         }
 
         if (!isJson) {
-          logger.info('\n发送前确认：');
-          logger.info(`  Kindle 接收邮箱: ${maskEmail(kindleEmail)}`);
-          logger.info(`  发件邮箱: ${maskEmail(senderDisplay || creds.smtpUser || '')}`);
-          logger.info(`  发送通道: ${channelSummary || `${creds.smtpHost}:${creds.smtpPort}`}`);
-          logger.info('  请确认发件邮箱已加入 Amazon “Approved Personal Document E-mail List”（已认可的个人文档发件人列表）。');
+          logger.info('\nPre-send summary:');
+          logger.info(`  Kindle address: ${maskEmail(kindleEmail)}`);
+          logger.info(`  Sender address: ${maskEmail(senderDisplay || creds.smtpUser || '')}`);
+          logger.info(`  Channel: ${channelSummary || `${creds.smtpHost}:${creds.smtpPort}`}`);
+          logger.info('  Ensure the sender address is listed under Amazon "Approved Personal Document E-mail List".');
           const confirmation = options.testSendConfirmed
             ? 'yes'
-            : (await askQuestion('确认现在发送一本测试书？请输入 yes 继续，其他内容取消: ')).toLowerCase();
+            : (await askQuestion('Send a test EPUB now? Type yes to continue, or anything else to cancel: ')).toLowerCase();
           if (confirmation !== 'yes') {
             const cancelledOutput: MachineOutput = {
               ok: false,
               status: 'failed',
               error: {
                 code: KindleErrorCode.INVALID_PARAMS,
-                message: '用户取消了测试发送，未保存凭据，也未发送邮件'
+                message: 'Test send cancelled. No credentials were saved and no email was sent.'
               }
             };
             outputResult(cancelledOutput, false);
@@ -359,7 +359,7 @@ export function registerConnectCommand(program: Command) {
         }
 
         // Test Delivery Process with Sample Test EPUB
-        logger.info('\n🧪 正在生成并发送无版权风险测试 EPUB 进行连通性校验...');
+        logger.info('\nBuilding and submitting connectivity test EPUB...');
         const tempDir = getProductTempDir();
         if (!fs.existsSync(tempDir)) {
           fs.mkdirSync(tempDir, { recursive: true });
@@ -367,14 +367,14 @@ export function registerConnectCommand(program: Command) {
         testEpubPath = path.join(tempDir, `test_connection_${Date.now()}.epub`);
 
         const testDoc = {
-          title: 'Kindle for Agents 首次连接测试书',
+          title: 'Kindle for Agents Connection Test',
           author: 'Kindle for Agents Team',
-          language: 'zh-CN',
+          language: 'en',
           chapters: [
             {
               id: 'test_chap_1',
-              title: '连接成功测试页',
-              htmlContent: '<p>恭喜！Kindle for Agents 本地连接与邮件投递管道已成功跑通。</p>'
+              title: 'Connection Test',
+              htmlContent: '<p>Local setup and email delivery for Kindle for Agents succeeded. Confirm receipt of this book in the CLI to mark the capability ready.</p>'
             }
           ]
         };
@@ -383,7 +383,7 @@ export function registerConnectCommand(program: Command) {
         const valRes = await validateEpub(testEpubPath);
 
         if (!valRes.valid) {
-          throw new Error('测试 EPUB 生成校验失败');
+          throw new Error('Generated test EPUB failed structural validation.');
         }
 
         const job = createJob(testEpubPath, testDoc.title, testDoc.author, 'setup_test');
@@ -402,10 +402,10 @@ export function registerConnectCommand(program: Command) {
         });
 
         if (!deliveryRes.success) {
-          updateJobStatus(job.jobId, 'failed', deliveryRes.error || '测试邮件投递失败', {
+          updateJobStatus(job.jobId, 'failed', deliveryRes.error || 'Test delivery failed', {
             error: {
               code: KindleErrorCode.DELIVERY_FAILED,
-              message: deliveryRes.error || '测试邮件投递失败'
+              message: deliveryRes.error || 'Test delivery failed'
             }
           });
           const errOutput: MachineOutput = {
@@ -414,7 +414,7 @@ export function registerConnectCommand(program: Command) {
             status: 'failed',
             error: {
               code: KindleErrorCode.DELIVERY_FAILED,
-              message: `连接测试邮件投递失败: ${deliveryRes.error}。若提示网络或 TLS 建连失败请优先检查代理节点是否放行 SMTP 端口；若为认证失败请核对授权码/应用专用密码及 Amazon “Approved Personal Document E-mail List”设置。`
+              message: `Connectivity test delivery failed: ${deliveryRes.error}. For TLS or socket failures, check whether your network or proxy blocks SMTP ports 465/587. For authentication errors, verify the App Password or authorization code and Amazon "Approved Personal Document E-mail List".`
             }
           };
           outputResult(errOutput, isJson);
@@ -422,7 +422,7 @@ export function registerConnectCommand(program: Command) {
           return;
         }
 
-        updateJobStatus(job.jobId, 'provider_accepted', '测试邮件投递成功，已被邮件服务提供商接收');
+        updateJobStatus(job.jobId, 'provider_accepted', 'Test message accepted by mail provider');
 
         // Only persist credentials after the mail provider has accepted a real test message.
         saveConfig({
@@ -437,14 +437,14 @@ export function registerConnectCommand(program: Command) {
           deviceVerified: false
         });
         saveCredentials(creds);
-        logger.info(`\n🔐 已通过${getCredentialStorageDescription()}安全保存发送配置。`);
+        logger.info(`\nCredentials saved via ${getCredentialStorageDescription()}.`);
 
         const successOutput: MachineOutput = {
           ok: true,
           jobId: job.jobId,
           status: 'provider_accepted',
           verified: false,
-          message: `测试投递已被邮件服务商接收，但能力尚未部署完成。\n请在真实 Kindle 设备或 Kindle App 确认测试书《${testDoc.title}》出现，再运行 kindle confirm ${job.jobId}。`
+          message: `Test delivery was accepted by the mail provider; capability is not yet ready.\nConfirm "${testDoc.title}" appears on your Kindle device or Kindle app, then run: kindle confirm ${job.jobId}`
         };
 
         outputResult(successOutput, isJson);
@@ -477,14 +477,14 @@ function outputResult(result: MachineOutput, isJson: boolean) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     if (result.ok) {
-      logger.info(`\n🎉 [成功] ${result.message}`);
+      logger.info(`\n[OK] ${result.message}`);
       if (result.jobId) logger.info(`  Job ID: ${result.jobId}`);
-      if (result.status) logger.info(`  当前状态: ${result.status}`);
+      if (result.status) logger.info(`  Status: ${result.status}`);
       if (result.status === 'provider_accepted') {
-        logger.info('  当前阶段: 等待 Kindle 设备确认；确认前不能视为能力部署完成');
+        logger.info('  Stage: awaiting Kindle device confirmation; capability is not ready until confirmed.');
       }
     } else {
-      logger.error(`\n❌ [失败] (${result.error?.code}): ${result.error?.message}`);
+      logger.error(`\n[FAILED] (${result.error?.code}): ${result.error?.message}`);
     }
   }
 }

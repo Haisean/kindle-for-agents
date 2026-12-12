@@ -42,7 +42,7 @@ export function buildMacSetupCommand(options: MacSetupTerminalOptions): string {
 
 export function launchMacSetupTerminal(options: MacSetupTerminalOptions): void {
   if (process.platform !== 'darwin') {
-    throw new Error('--open-terminal 目前仅用于 macOS');
+    throw new Error('--open-terminal is supported only on macOS');
   }
 
   const command = buildMacSetupCommand(options);
@@ -63,6 +63,6 @@ export function launchMacSetupTerminal(options: MacSetupTerminalOptions): void {
   });
 
   if (result.status !== 0) {
-    throw new Error('无法打开 macOS Terminal 安全输入窗口；请勿在聊天中发送授权码');
+    throw new Error('Failed to open macOS Terminal for hidden secret input. Never send secrets in chat.');
   }
 }

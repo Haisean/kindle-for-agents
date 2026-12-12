@@ -15,10 +15,10 @@ export function createProgram(): Command {
 
   program
     .name('kindle')
-    .description('Kindle for Agents - 面向 AI Agent 的本地优先 Kindle 投递能力')
+    .description('Kindle for Agents - Local-first Kindle delivery capability for AI agents')
     .version(packageJson.version)
-    .option('--json', '以机器可读的 JSON 格式输出结果')
-    .option('--debug', '开启调试模式输出详细脱敏日志');
+    .option('--json', 'Output machine-readable JSON')
+    .option('--debug', 'Enable verbose redacted debug logs');
 
   registerConnectCommand(program);
   registerSendCommand(program);

@@ -38,26 +38,26 @@ describe('Kindle skills architecture', () => {
     expect(setupText).not.toContain('[TODO');
     expect(setupText).toContain('kindle --json capability');
     expect(setupText).toContain('data.ready: true');
-    expect(stateMachine).toContain('授权码已复制');
-    expect(stateMachine).toContain('授权码已粘贴');
-    expect(stateMachine).toContain('允许发送测试书');
+    expect(stateMachine).toContain('Auth code copied');
+    expect(stateMachine).toContain('Auth code pasted');
+    expect(stateMachine).toContain('Approve test send');
     expect(stateMachine).toContain('--test-send-confirmed');
-    expect(stateMachine).toContain('Kindle已收到');
-    expect(stateMachine).toContain('QQ 邮箱首页右上角“设置” → 设置页左下“账号与安全” → 新页面“安全设置”');
+    expect(stateMachine).toContain('Received on Kindle');
+    expect(stateMachine).toContain('Settings ("设置") -> lower-left Account & Security ("账号与安全") -> new page Security Settings ("安全设置")');
     expect(setupText).toContain('Before the first user pause, actively open');
     expect(setupAgentConfig).toContain('Never delegate the initial QQ Mail open');
     expect(stateMachine).toContain('Do not ask the user to open the URL before attempting it yourself');
-    expect(stateMachine).toContain('不要关闭当前 QQ 页面');
-    expect(stateMachine).toContain('复制后先不要粘贴，也不要关闭当前 QQ 页面');
+    expect(stateMachine).toContain('keep the QQ Mail tab open');
+    expect(stateMachine).toContain('do not close the QQ Mail page');
     expect(stateMachine).toContain('open Amazon in a new tab or window');
     expect(stateMachine).toContain('kindle setup --open-terminal');
     expect(stateMachine).toContain('A missing terminal is a hard stop');
-    expect(stateMachine).toContain('终端未打开');
+    expect(stateMachine).toContain('Terminal not open');
     expect(setupText).toContain('Never fall back to asking the user to send');
     expect(setupAgentConfig).toContain('on macOS use --open-terminal');
-    expect(stateMachine).toContain('右侧 Preferences → 展开 Personal Document Settings');
-    expect(connectCommand).toContain('页面点击右侧英文标签 “Preferences”');
-    expect(connectCommand).toContain('“Approved Personal Document E-mail List”');
+    expect(stateMachine).toContain('Preferences (right tab) -> expand Personal Document Settings');
+    expect(connectCommand).toContain('open "Preferences" -> "Personal Document Settings"');
+    expect(connectCommand).toContain('"Approved Personal Document E-mail List"');
     expect(
       fs.existsSync(path.join(setupRoot, 'assets', 'qq-manual-guide.svg'))
     ).toBe(true);
@@ -73,8 +73,8 @@ describe('Kindle skills architecture', () => {
     expect(setupText).toContain('references/gmail-state-machine.md');
     expect(setupText).toContain('https://myaccount.google.com/apppasswords');
     expect(gmailStateMachine).toContain('kindle setup --open-terminal --provider gmail');
-    expect(gmailStateMachine).toContain('应用专用密码已粘贴');
-    expect(gmailStateMachine).toContain('Kindle已收到');
+    expect(gmailStateMachine).toContain('App Password pasted');
+    expect(gmailStateMachine).toContain('Received on Kindle');
   });
 
   it('keeps daily delivery small and routes setup instead of duplicating it', () => {
@@ -84,7 +84,7 @@ describe('Kindle skills architecture', () => {
     expect(sendText).toContain('provider_accepted');
     expect(routerText).toContain('../send-to-kindle/SKILL.md');
     expect(routerText).toContain('../kindle-setup/SKILL.md');
-    expect(routerText).not.toContain('授权码已复制');
+    expect(routerText).not.toContain('Auth code copied');
     expect(legacyRouterText).toContain('$kindle-for-agents');
     expect(legacyRouterText).toContain('../send-to-kindle/SKILL.md');
   });

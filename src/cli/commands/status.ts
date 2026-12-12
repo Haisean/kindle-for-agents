@@ -7,9 +7,9 @@ export function registerStatusCommand(program: Command): void {
   program
     .command('status [jobId]')
     .alias('jobs')
-    .description('查看任务投递状态或历史任务列表')
-    .option('--json', '以机器可读的 JSON 格式输出结果')
-    .option('--debug', '开启调试模式输出详细脱敏日志')
+    .description('Inspect a delivery job or list recent jobs')
+    .option('--json', 'Output machine-readable JSON')
+    .option('--debug', 'Enable verbose redacted debug logs')
     .action(async (jobId: string | undefined, _options: { json?: boolean; debug?: boolean }, cmd: Command) => {
       const globalOpts = cmd.optsWithGlobals<{ json?: boolean; debug?: boolean }>();
       const isJson = Boolean(globalOpts.json || program.opts().json);
@@ -26,7 +26,7 @@ export function registerStatusCommand(program: Command): void {
             status: 'failed',
             error: {
               code: KindleErrorCode.INVALID_PARAMS,
-              message: `未找到 Job ID 为 "${jobId}" 的任务`
+              message: `Job not found: "${jobId}"`
             }
           };
           if (isJson) {
@@ -52,20 +52,20 @@ export function registerStatusCommand(program: Command): void {
         if (isJson) {
           console.log(JSON.stringify(output, null, 2));
         } else {
-          logger.info(`📋 任务详情 [${job.jobId}]:`);
-          logger.info(`  输入: ${job.inputPath}`);
-          logger.info(`  状态: ${job.status}`);
-          logger.info(`  说明: ${job.message}`);
-          logger.info(`  创建时间: ${job.createdAt}`);
+          logger.info(`Job [${job.jobId}]:`);
+          logger.info(`  Input: ${job.inputPath}`);
+          logger.info(`  Status: ${job.status}`);
+          logger.info(`  Message: ${job.message}`);
+          logger.info(`  Created: ${job.createdAt}`);
         }
       } else {
         const jobs = listRecentJobs(10);
         if (isJson) {
           console.log(JSON.stringify({ ok: true, jobs }, null, 2));
         } else {
-          logger.info('📜 最近任务记录 (最新10条):');
+          logger.info('Recent jobs (latest 10):');
           if (jobs.length === 0) {
-            logger.info('  暂无任务历史记录。');
+            logger.info('  No job history found.');
           } else {
             jobs.forEach(j => {
               logger.info(`  - [${j.jobId}] ${j.status.padEnd(16)} ${j.title || j.inputPath}`);

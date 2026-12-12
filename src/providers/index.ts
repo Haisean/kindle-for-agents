@@ -19,7 +19,7 @@ export function normalizeProviderName(provider?: string): MailProvider | undefin
     return normalized;
   }
   throw new Error(
-    `不支持的邮箱向导：${provider}。当前支持的 --provider 值：${SUPPORTED_PROVIDERS.join(', ')}`
+    `Unsupported mail provider: ${provider}. Supported --provider values: ${SUPPORTED_PROVIDERS.join(', ')}`
   );
 }
 

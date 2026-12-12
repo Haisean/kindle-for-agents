@@ -14,16 +14,16 @@ export function getCapabilityStatus(): CapabilityStatus {
 
   if (!configExists && !credentialsAvailable) {
     state = 'needs_setup';
-    nextAction = '运行 kindle setup，由 Agent 完成首次配置与测试投递';
+    nextAction = 'Run kindle setup to complete initial configuration and test delivery.';
   } else if (!credentialsAvailable) {
     state = 'needs_reauth';
-    nextAction = '重新运行 kindle setup，更新邮箱授权码或应用专用密码';
+    nextAction = 'Re-run kindle setup to update the mailbox authorization code or App Password.';
   } else if (!config.connectedAt) {
     state = 'needs_repair';
-    nextAction = '运行 kindle doctor 检查内部状态，再重新运行 kindle setup';
+    nextAction = 'Run kindle doctor to inspect local state, then re-run kindle setup.';
   } else if (!config.deviceVerified || config.capabilityState !== 'ready') {
     state = 'awaiting_device_confirmation';
-    nextAction = '在 Kindle 设备或 App 确认测试书到达，然后运行 kindle confirm';
+    nextAction = 'Confirm receipt of the test book on your Kindle device or Kindle app, then run kindle confirm.';
   }
 
   const ready = state === 'ready' && credentialsAvailable && config.deviceVerified;
@@ -40,6 +40,6 @@ export function getCapabilityStatus(): CapabilityStatus {
     setupVersion: config.setupVersion,
     connectedAt: config.connectedAt,
     lastVerifiedAt: config.lastVerifiedAt,
-    nextAction: ready ? '可以直接运行 kindle send <file>' : nextAction
+    nextAction: ready ? 'Ready to run kindle send <file>.' : nextAction
   };
 }

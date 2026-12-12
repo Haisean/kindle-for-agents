@@ -8,9 +8,9 @@ import { ExitCodes, KindleErrorCode, MachineOutput } from '../../types';
 export function registerConfirmCommand(program: Command): void {
   program
     .command('confirm [jobId]')
-    .description('确认 Kindle 设备端已经收到文档')
-    .option('--json', '以机器可读的 JSON 格式输出结果')
-    .option('--debug', '开启调试模式输出详细脱敏日志')
+    .description('Record device-side receipt for a delivered document')
+    .option('--json', 'Output machine-readable JSON')
+    .option('--debug', 'Enable verbose redacted debug logs')
     .action(async (jobId: string | undefined, _options: { json?: boolean; debug?: boolean }, cmd: Command) => {
       const globalOpts = cmd.optsWithGlobals<{ json?: boolean; debug?: boolean }>();
       const isJson = Boolean(globalOpts.json || program.opts().json);
@@ -32,8 +32,8 @@ export function registerConfirmCommand(program: Command): void {
           error: {
             code: KindleErrorCode.INVALID_PARAMS,
             message: jobId
-              ? `未找到可确认的任务：${jobId}`
-              : '没有等待设备确认的投递任务'
+              ? `No confirmable job found for ID: ${jobId}`
+              : 'No delivery job is awaiting device confirmation'
           }
         };
         outputResult(error, isJson);
@@ -49,8 +49,8 @@ export function registerConfirmCommand(program: Command): void {
           error: {
             code: KindleErrorCode.INVALID_PARAMS,
             message: target.status === 'device_confirmed'
-              ? `任务 ${target.jobId} 已经确认过设备收书，无需重复确认`
-              : `任务 ${target.jobId} 当前状态为 ${target.status}（尚未被邮件服务商接收），不能标记为设备已收到`
+              ? `Job ${target.jobId} is already confirmed on device`
+              : `Job ${target.jobId} has status ${target.status} (not accepted by the mail provider) and cannot be confirmed on device`
           }
         };
         outputResult(error, isJson);
@@ -68,7 +68,7 @@ export function registerConfirmCommand(program: Command): void {
             status: 'failed',
             error: {
               code: KindleErrorCode.CONFIG_MISSING,
-              message: '本机尚未保存有效的发送配置或凭据，请先重新完成 kindle setup 测试投递后再确认'
+              message: 'Valid local delivery configuration or credentials are missing. Complete a kindle setup test delivery before confirming.'
             }
           };
           outputResult(error, isJson);
@@ -81,7 +81,7 @@ export function registerConfirmCommand(program: Command): void {
       const confirmed = updateJobStatus(
         target.jobId,
         'device_confirmed',
-        '用户已确认 Kindle 设备端收到文档',
+        'Document receipt confirmed on Kindle device',
         { verified: true }
       );
       if (target.kind === 'setup_test') {
@@ -100,7 +100,7 @@ export function registerConfirmCommand(program: Command): void {
         status: confirmed.status,
         verified: confirmed.verified,
         message: target.kind === 'setup_test'
-          ? 'Kindle 测试书已确认收到，投送能力部署完成；此后可由任意本机 Agent 直接调用 kindle send'
+          ? 'Setup test book confirmed on Kindle. Capability is ready for routine kindle send invocations.'
           : confirmed.message
       };
       outputResult(output, isJson);
@@ -114,10 +114,10 @@ function outputResult(result: MachineOutput, isJson: boolean) {
   }
 
   if (result.ok) {
-    logger.info(`✅ ${result.message}`);
+    logger.info(result.message || 'Confirmed');
     logger.info(`  Job ID: ${result.jobId}`);
-    logger.info(`  当前状态: ${result.status}`);
+    logger.info(`  Status: ${result.status}`);
   } else {
-    logger.error(`❌ ${result.error?.message}`);
+    logger.error(result.error?.message || 'Confirmation failed');
   }
 }

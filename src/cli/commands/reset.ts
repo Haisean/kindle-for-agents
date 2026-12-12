@@ -13,10 +13,10 @@ import { ExitCodes, KindleErrorCode, MachineOutput } from '../../types';
 export function registerResetCommand(program: Command): void {
   program
     .command('reset')
-    .description('清除本机 Kindle for Agents 连接配置、凭据和任务历史')
-    .option('--yes', '确认执行清除，适用于用户已在 Agent 对话中明确同意', false)
-    .option('--json', '以机器可读的 JSON 格式输出结果')
-    .option('--debug', '开启调试模式输出详细脱敏日志')
+    .description('Remove local Kindle for Agents configuration, credentials, and job history')
+    .option('--yes', 'Confirm reset without an interactive prompt', false)
+    .option('--json', 'Output machine-readable JSON')
+    .option('--debug', 'Enable verbose redacted debug logs')
     .action(async (options: { yes?: boolean; json?: boolean; debug?: boolean }, cmd: Command) => {
       const globalOpts = cmd.optsWithGlobals<{ json?: boolean; debug?: boolean }>();
       const isJson = Boolean(globalOpts.json || program.opts().json);
@@ -26,13 +26,13 @@ export function registerResetCommand(program: Command): void {
 
       let confirmed = !!options.yes;
       if (!confirmed && !isJson) {
-        logger.info('将清除以下本机数据：');
-        logger.info(`  配置: ${getConfigPath()}`);
-        logger.info(`  凭据索引: ${getCredentialsPath()}`);
-        logger.info(`  系统凭据: ${getCredentialStorageDescription()}`);
-        logger.info(`  任务历史: ${getJobsDir()}`);
-        logger.info('不会删除项目源码，也不会撤销 QQ 邮箱服务器上的授权码。');
-        confirmed = (await askQuestion('请输入 RESET 确认清除，其他内容取消: ')) === 'RESET';
+        logger.info('The following local data will be removed:');
+        logger.info(`  Config: ${getConfigPath()}`);
+        logger.info(`  Credential metadata: ${getCredentialsPath()}`);
+        logger.info(`  Credential store: ${getCredentialStorageDescription()}`);
+        logger.info(`  Job history: ${getJobsDir()}`);
+        logger.info('Source files are not modified, and remote provider passwords or authorization codes are not revoked.');
+        confirmed = (await askQuestion('Type RESET to confirm removal, or anything else to cancel: ')) === 'RESET';
       }
 
       if (!confirmed) {
@@ -40,7 +40,7 @@ export function registerResetCommand(program: Command): void {
           ok: false,
           error: {
             code: KindleErrorCode.INVALID_PARAMS,
-            message: '未确认清除，本机数据保持不变'
+            message: 'Reset cancelled. Local data was not modified.'
           }
         };
         outputResult(cancelled, isJson);
@@ -54,7 +54,7 @@ export function registerResetCommand(program: Command): void {
 
       outputResult({
         ok: true,
-        message: `本机 Kindle for Agents 状态已清除；删除了 ${clearedJobs} 条任务记录`
+        message: `Local Kindle for Agents state cleared (${clearedJobs} job record(s) removed).`
       }, isJson);
     });
 }
@@ -79,8 +79,8 @@ function outputResult(result: MachineOutput, isJson: boolean) {
   }
 
   if (result.ok) {
-    logger.info(`✅ ${result.message}`);
+    logger.info(result.message || 'Reset complete.');
   } else {
-    logger.error(`❌ ${result.error?.message}`);
+    logger.error(result.error?.message || 'Reset failed.');
   }
 }

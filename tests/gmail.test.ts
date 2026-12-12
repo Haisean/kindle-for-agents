@@ -119,7 +119,7 @@ describe('Gmail setup', () => {
         kindleEmail
       }
     });
-    expect(askSecret).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('输入不会显示'));
+    expect(askSecret).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('input hidden'));
     expect(askQuestion).not.toHaveBeenCalled();
     expect(openInSystemBrowser).not.toHaveBeenCalled();
   });
@@ -152,10 +152,10 @@ describe('Gmail setup', () => {
     expect(openInSystemBrowser).toHaveBeenCalledTimes(2);
     expect(openInSystemBrowser).toHaveBeenNthCalledWith(1, GMAIL_APP_PASSWORDS_URL);
     expect(openInSystemBrowser).toHaveBeenNthCalledWith(2, amazonSettingsUrl);
-    expect(askSecret).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('16 字母'));
+    expect(askSecret).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('16-letter'));
     expect(askQuestion).toHaveBeenCalledTimes(3);
     expect(askQuestion).toHaveBeenNthCalledWith(1, expect.stringContaining('Google Workspace'));
-    expect(askQuestion).toHaveBeenNthCalledWith(2, expect.stringContaining('Kindle 接收邮箱'));
+    expect(askQuestion).toHaveBeenNthCalledWith(2, expect.stringContaining('Kindle receiving email'));
     expect(askQuestion).toHaveBeenNthCalledWith(3, expect.stringContaining('yes'));
     expect(vi.mocked(logger.info).mock.calls.flat().join('\n')).toContain(GMAIL_SECURITY_URL);
     for (const label of [
@@ -188,14 +188,14 @@ describe('Gmail setup', () => {
     askSecret.mockResolvedValueOnce('ExamplePassword1!');
 
     await expect(gmailProvider.runSetup({ ...context, smtpUser: gmailAddress, kindleEmail }))
-      .rejects.toThrow(/16 个字母.*两步验证.*登录密码/);
+      .rejects.toThrow(/16 letters.*2-Step Verification.*login password/);
     expect(openInSystemBrowser).toHaveBeenCalledExactlyOnceWith(GMAIL_APP_PASSWORDS_URL);
     expect(askQuestion).not.toHaveBeenCalled();
   });
 
   it('rejects malformed sender addresses before opening the browser or requesting the secret', async () => {
     await expect(gmailProvider.runSetup({ ...context, smtpUser: 'reader@workspace', kindleEmail }))
-      .rejects.toThrow(/有效.*发件邮箱地址/);
+      .rejects.toThrow(/valid.*sender email address/);
     expect(openInSystemBrowser).not.toHaveBeenCalled();
     expect(askSecret).not.toHaveBeenCalled();
   });

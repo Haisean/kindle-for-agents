@@ -39,46 +39,46 @@ export const gmailProvider: MailProviderAdapter = {
   async runSetup(ctx: ProviderSetupContext): Promise<ProviderSetupResult> {
     let kindleEmail = ctx.kindleEmail?.trim();
     if (ctx.agentAssisted && !kindleEmail) {
-      throw new Error('Agent 辅助配置需要使用 --kindle-email 提供已核对的 Kindle 接收邮箱');
+      throw new Error('Agent-assisted setup requires --kindle-email with the verified Kindle receiving address');
     }
 
     const smtpUser = (ctx.smtpUser?.trim() || await ctx.io.askQuestion(
-      '请输入 Gmail 或 Google Workspace 发件邮箱地址。 '
+      'Enter your Gmail or Google Workspace sender address: '
     )).trim();
     if (!isValidGmailAddress(smtpUser)) {
-      throw new Error('请输入有效的 Gmail 或 Google Workspace 发件邮箱地址');
+      throw new Error('Enter a valid Gmail or Google Workspace sender email address');
     }
 
     const smtpHost = ctx.smtpHost || GMAIL_SMTP_HOST;
     const smtpPort = ctx.smtpPort || GMAIL_SMTP_PORT;
 
     if (!ctx.agentAssisted) {
-      logger.info(`\n正在用系统默认浏览器打开 Google 应用专用密码页面。也可直接访问 ${GMAIL_APP_PASSWORDS_URL}`);
+      logger.info(`\nOpening Google App passwords in the default browser (${GMAIL_APP_PASSWORDS_URL}).`);
       openInSystemBrowser(GMAIL_APP_PASSWORDS_URL);
-      logger.info('若 Google 要求重新验证身份，请在 Google 页面上完成验证。');
-      logger.info(`应用专用密码需要开启两步验证。若尚未开启，请前往 ${GMAIL_SECURITY_URL}，在“安全性与登录”（Security & sign-in）中选择“两步验证”（2-Step Verification），完成后重开应用专用密码页面。`);
-      logger.info('在“应用名称”（App name）填写 Kindle for Agents，点击“创建”（Create），复制显示的 16 个字母。');
+      logger.info('Complete identity verification on the Google page if prompted.');
+      logger.info(`App passwords require 2-Step Verification. If disabled, open ${GMAIL_SECURITY_URL}, go to "Security & sign-in" -> "2-Step Verification", enable it, and return to App passwords.`);
+      logger.info('Enter "Kindle for Agents" under "App name", click "Create", and copy the 16-letter App Password.');
     }
 
     const rawPassword = await ctx.io.askSecret(
       ctx.agentAssisted
-        ? '请粘贴刚复制的 Gmail 应用专用密码（输入不会显示），然后按 Enter。 '
-        : '请将 Google 生成的 16 字母应用专用密码粘贴到此处（输入不会显示），然后按 Enter。 '
+        ? 'Paste the copied Gmail App Password (input hidden) and press Enter: '
+        : 'Paste the 16-letter Google App Password (input hidden) and press Enter: '
     );
     if (!isValidGmailAppPassword(rawPassword)) {
-      throw new Error('Gmail 应用专用密码应由 16 个字母组成。请先开启两步验证并在 Google 页面生成应用专用密码。请勿输入 Google 账号的登录密码。');
+      throw new Error('Gmail App Password must be 16 letters. Enable 2-Step Verification and generate an App Password on Google; do not enter your Google account login password.');
     }
 
     if (!ctx.agentAssisted) {
-      logger.info(`\n正在用系统默认浏览器打开 Amazon 设置。也可直接访问 ${ctx.amazonSettingsUrl}`);
+      logger.info(`\nOpening Amazon settings in the default browser (${ctx.amazonSettingsUrl}).`);
       openInSystemBrowser(ctx.amazonSettingsUrl);
-      logger.info('打开 “Preferences”，展开 “Personal Document Settings”。');
-      logger.info('在 “Send-to-Kindle E-Mail Settings” 查找 Kindle 接收邮箱。');
-      logger.info(`在 “Approved Personal Document E-mail List” 中核对或添加 ${maskEmail(smtpUser)}。`);
+      logger.info('Open "Preferences" and expand "Personal Document Settings".');
+      logger.info('Locate your Kindle receiving address under "Send-to-Kindle E-Mail Settings".');
+      logger.info(`Verify or add ${maskEmail(smtpUser)} under "Approved Personal Document E-mail List".`);
     }
 
     if (!kindleEmail) {
-      kindleEmail = (await ctx.io.askQuestion('请输入 Amazon 页面显示的 Kindle 接收邮箱。 ')).trim();
+      kindleEmail = (await ctx.io.askQuestion('Enter the Kindle receiving email shown on Amazon: ')).trim();
     }
 
     const result: Omit<ProviderSetupResult, 'credentials'> = {
@@ -90,12 +90,12 @@ export const gmailProvider: MailProviderAdapter = {
     };
 
     if (!ctx.agentAssisted) {
-      const approved = await ctx.io.askQuestion('发件邮箱已在 Amazon 认可列表中？请输入 yes 确认。 ');
+      const approved = await ctx.io.askQuestion('Confirm the sender address is listed under Amazon Approved Personal Document E-mail List (type yes to continue): ');
       if (approved.trim().toLowerCase() !== 'yes') {
         return {
           ...result,
           cancelled: true,
-          cancelMessage: '尚未确认 Amazon 认可发件人设置，未保存凭据，也未发送邮件',
+          cancelMessage: 'Amazon approved sender confirmation was declined. No credentials were saved and no email was sent.',
           credentials: {}
         };
       }

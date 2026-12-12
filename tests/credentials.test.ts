@@ -51,7 +51,7 @@ describe('Windows credential protection', () => {
 
   it('rejects platforms without an implemented system credential store', () => {
     expect(() => ensureCredentialStorageSupported('linux')).toThrow(
-      '安全凭据存储目前仅支持 Windows 和 macOS'
+      'Secure credential storage is currently supported only on Windows and macOS'
     );
   });
 });

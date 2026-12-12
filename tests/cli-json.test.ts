@@ -100,6 +100,6 @@ describe('CLI --json flag handling and pure stdout JSON output', () => {
     };
     expect(parsed.ok).toBe(false);
     expect(parsed.status).toBe('failed');
-    expect(parsed.error?.message).toContain('尚未被邮件服务商接收');
+    expect(parsed.error?.message).toContain('not accepted by the mail provider');
   });
 });

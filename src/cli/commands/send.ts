@@ -16,15 +16,15 @@ import { getCapabilityStatus } from '../../core/capability';
 export function registerSendCommand(program: Command) {
   program
     .command('send <file>')
-    .description('转换并发送本地文档到 Kindle')
-    .option('--title <title>', '设置文档标题')
-    .option('--author <author>', '设置作者名称')
-    .option('--cover <path>', '设置封面图片路径')
-    .option('--keep-epub', '保留生成的临时 EPUB 文件', false)
-    .option('--dry-run', '仅执行解析、转换与 EPUB 校验，不实际发送', false)
-    .option('--timeout <seconds>', '设置发送超时时间（秒）', '60')
-    .option('--json', '以机器可读的 JSON 格式输出结果')
-    .option('--debug', '开启调试模式输出详细脱敏日志')
+    .description('Convert, validate, and deliver a local document to Kindle')
+    .option('--title <title>', 'Override document title')
+    .option('--author <author>', 'Override document author')
+    .option('--cover <path>', 'Cover image file path')
+    .option('--keep-epub', 'Retain the generated temporary EPUB file', false)
+    .option('--dry-run', 'Parse, convert, and validate EPUB without sending', false)
+    .option('--timeout <seconds>', 'Delivery timeout in seconds', '60')
+    .option('--json', 'Output machine-readable JSON')
+    .option('--debug', 'Enable verbose redacted debug logs')
     .action(async (filePath: string, options: {
       title?: string;
       author?: string;
@@ -58,7 +58,7 @@ export function registerSendCommand(program: Command) {
             status: 'failed',
             error: {
               code: KindleErrorCode.INVALID_PARAMS,
-              message: `输入文件不存在: ${absoluteInputPath}`
+              message: `Input file not found: ${absoluteInputPath}`
             }
           };
           updateJobStatus(job.jobId, 'failed', errOutput.error!.message, { error: errOutput.error });
@@ -79,7 +79,7 @@ export function registerSendCommand(program: Command) {
             status: 'failed',
             error: {
               code: KindleErrorCode.CONFIG_MISSING,
-              message: `Kindle 投送能力尚未完整部署（${capability.state}）。${capability.nextAction || '请先运行 kindle setup'}`
+              message: `Kindle delivery capability is not ready (${capability.state}). ${capability.nextAction || 'Run kindle setup first.'}`
             }
           };
           updateJobStatus(job.jobId, 'failed', errOutput.error!.message, { error: errOutput.error });
@@ -89,7 +89,7 @@ export function registerSendCommand(program: Command) {
         }
 
         const author = options.author || config.defaultAuthor;
-        const lang = config.language || 'zh-CN';
+        const lang = config.language || 'en';
 
         // 1. Parsing Input Document
         const doc = await parseInputFile(absoluteInputPath, {
@@ -111,13 +111,13 @@ export function registerSendCommand(program: Command) {
           targetEpubPath = path.join(tempDir, `${baseName}_${job.jobId}.epub`);
 
           await buildEpub(doc, targetEpubPath);
-          updateJobStatus(job.jobId, 'converted', 'EPUB 转换成功', { outputPath: targetEpubPath });
+          updateJobStatus(job.jobId, 'converted', 'EPUB conversion succeeded', { outputPath: targetEpubPath });
         }
 
         // 3. Validating EPUB
         const valResult = await validateEpub(targetEpubPath);
         if (!valResult.valid) {
-          const firstError = valResult.issues.find(i => i.severity === 'error')?.message || 'EPUB 结构不合规';
+          const firstError = valResult.issues.find(i => i.severity === 'error')?.message || 'Invalid EPUB structure';
           const errOutput: MachineOutput = {
             ok: false,
             jobId: job.jobId,
@@ -126,7 +126,7 @@ export function registerSendCommand(program: Command) {
             status: 'failed',
             error: {
               code: KindleErrorCode.EPUB_INVALID,
-              message: `EPUB 验证失败: ${firstError}`
+              message: `EPUB validation failed: ${firstError}`
             }
           };
           updateJobStatus(job.jobId, 'failed', errOutput.error!.message, { error: errOutput.error });
@@ -135,7 +135,7 @@ export function registerSendCommand(program: Command) {
           return;
         }
 
-        updateJobStatus(job.jobId, 'validated', 'EPUB 结构有效性检验通过', { outputPath: targetEpubPath });
+        updateJobStatus(job.jobId, 'validated', 'EPUB structure validation passed', { outputPath: targetEpubPath });
 
         // If dry-run, stop after validation
         if (options.dryRun) {
@@ -143,7 +143,7 @@ export function registerSendCommand(program: Command) {
           if (!options.keepEpub && !doc.isEpubPassthrough && fs.existsSync(targetEpubPath)) {
             fs.unlinkSync(targetEpubPath);
             retainedOutput = undefined;
-            updateJobStatus(job.jobId, 'validated', 'EPUB 结构校验通过；临时文件已按默认设置清理', {
+            updateJobStatus(job.jobId, 'validated', 'EPUB validation passed; temporary EPUB removed', {
               outputPath: null
             });
           }
@@ -155,14 +155,14 @@ export function registerSendCommand(program: Command) {
             output: retainedOutput,
             status: 'validated',
             verified: false,
-            message: '[Dry-run] 转换与 EPUB 校验成功，未进行实际发送'
+            message: '[Dry-run] Conversion and EPUB validation succeeded; no message was sent.'
           };
           outputResult(successOutput, isJson);
           return;
         }
 
         // 4. Executing Delivery Transport
-        updateJobStatus(job.jobId, 'submitted', '正在通过邮件服务提交文档到 Send-to-Kindle...');
+        updateJobStatus(job.jobId, 'submitted', 'Submitting document to Send-to-Kindle via mail transport...');
         const transport = createTransport(creds!);
 
         const deliveryRes = await transport.send({
@@ -186,7 +186,7 @@ export function registerSendCommand(program: Command) {
             status: 'failed',
             error: {
               code: KindleErrorCode.DELIVERY_FAILED,
-              message: `投递失败: ${deliveryRes.error}`
+              message: `Delivery failed: ${deliveryRes.error}`
             }
           };
           updateJobStatus(job.jobId, 'failed', errOutput.error!.message, { error: errOutput.error });
@@ -195,13 +195,13 @@ export function registerSendCommand(program: Command) {
           return;
         }
 
-        updateJobStatus(job.jobId, 'provider_accepted', '邮件服务商已接受请求，尚未确认 Amazon 或设备端接收');
+        updateJobStatus(job.jobId, 'provider_accepted', 'Accepted by mail provider; Amazon and device receipt are pending');
 
         let retainedOutput: string | undefined = targetEpubPath;
         if (!options.keepEpub && !doc.isEpubPassthrough && fs.existsSync(targetEpubPath)) {
           fs.unlinkSync(targetEpubPath);
           retainedOutput = undefined;
-          updateJobStatus(job.jobId, 'provider_accepted', '邮件服务商已接受请求；临时 EPUB 已清理，尚未确认设备端接收', {
+          updateJobStatus(job.jobId, 'provider_accepted', 'Accepted by mail provider; temporary EPUB removed; device receipt is pending', {
             outputPath: null
           });
         }
@@ -213,7 +213,7 @@ export function registerSendCommand(program: Command) {
           output: retainedOutput,
           status: 'provider_accepted',
           verified: false,
-          message: '邮件投递成功提交，已被邮件服务提供商接收。请在 Kindle 设备端确认接收。'
+          message: 'Submitted to the mail provider. Confirm receipt on your Kindle device or Kindle app.'
         };
 
         outputResult(successOutput, isJson);
@@ -243,14 +243,14 @@ function outputResult(result: MachineOutput, isJson: boolean) {
     console.log(JSON.stringify(result, null, 2));
   } else {
     if (result.ok) {
-      logger.info(`✅ [成功] ${result.message}`);
+      logger.info(`[OK] ${result.message}`);
       logger.info(`  Job ID: ${result.jobId}`);
       if (result.output) logger.info(`  EPUB: ${result.output}`);
-      logger.info(`  当前状态: ${result.status}`);
+      logger.info(`  Status: ${result.status}`);
     } else {
-      logger.error(`❌ [错误] (${result.error?.code}): ${result.error?.message}`);
+      logger.error(`[ERROR] (${result.error?.code}): ${result.error?.message}`);
       logger.error(`  Job ID: ${result.jobId}`);
-      logger.error(`  当前状态: ${result.status}`);
+      logger.error(`  Status: ${result.status}`);
     }
   }
 }

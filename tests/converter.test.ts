@@ -181,7 +181,7 @@ describe('Converter & EPUB Pipeline', () => {
     const chapXhtml = await zip.file('OEBPS/chap_1.xhtml')!.async('string');
     expect(chapXhtml).toContain('<img src="images/img_1.png"');
     expect(chapXhtml).not.toContain('https://example.com/chart.png');
-    expect(chapXhtml).toContain('[图片: Remote Chart]');
+    expect(chapXhtml).toContain('[Image: Remote Chart]');
 
     const valResult = await validateEpub(epubPath);
     expect(valResult.valid).toBe(true);

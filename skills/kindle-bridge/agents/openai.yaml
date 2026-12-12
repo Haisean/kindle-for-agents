@@ -1,4 +1,4 @@
 interface:
-  display_name: "Kindle Bridge（旧名称兼容）"
-  short_description: "将旧 Kindle Bridge 请求转交给 Kindle for Agents"
-  default_prompt: "使用 $kindle-bridge 兼容入口处理这项旧请求。"
+  display_name: "Kindle Bridge (Legacy)"
+  short_description: "Routes legacy Kindle Bridge requests to Kindle for Agents"
+  default_prompt: "Use $kindle-bridge to route this legacy request to Kindle for Agents."

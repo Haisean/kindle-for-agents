@@ -50,19 +50,19 @@ function getMacOSKeychainService(): string {
 
 export function getCredentialStorageDescription(): string {
   if (process.platform === 'win32') {
-    return 'Windows 当前用户 DPAPI';
+    return 'Windows current-user DPAPI';
   }
   if (process.platform === 'darwin') {
-    return 'macOS 登录钥匙串';
+    return 'macOS login Keychain';
   }
-  return '不受支持的平台凭据库';
+  return 'unsupported platform credential store';
 }
 
 export function ensureCredentialStorageSupported(
   platform: NodeJS.Platform = process.platform
 ): void {
   if (platform !== 'win32' && platform !== 'darwin') {
-    throw new Error('安全凭据存储目前仅支持 Windows 和 macOS');
+    throw new Error('Secure credential storage is currently supported only on Windows and macOS');
   }
 }
 
@@ -86,7 +86,7 @@ function runPowerShell(script: string, input: string): string {
   );
 
   if (result.status !== 0) {
-    throw new Error('Windows DPAPI 凭据操作失败');
+    throw new Error('Windows DPAPI credential operation failed');
   }
 
   return result.stdout.trim();
@@ -103,7 +103,7 @@ function runSecurity(args: string[], allowMissing = false): string {
     if (allowMissing && /could not be found|item not found/i.test(details)) {
       return '';
     }
-    throw new Error('macOS 钥匙串凭据操作失败');
+    throw new Error('macOS Keychain credential operation failed');
   }
 
   return result.stdout.trim();
@@ -117,13 +117,13 @@ function runSecurityInteractive(command: string): void {
   });
 
   if (result.status !== 0) {
-    throw new Error('macOS 钥匙串凭据操作失败');
+    throw new Error('macOS Keychain credential operation failed');
   }
 }
 
 function protectForCurrentWindowsUser(plainText: string): string {
   if (process.platform !== 'win32') {
-    throw new Error('当前 MVP 的安全凭据存储仅支持 Windows');
+    throw new Error('Windows DPAPI credential storage is supported only on Windows');
   }
 
   const input = Buffer.from(plainText, 'utf8').toString('base64');
@@ -139,7 +139,7 @@ function protectForCurrentWindowsUser(plainText: string): string {
 
 function unprotectForCurrentWindowsUser(cipherText: string): string {
   if (process.platform !== 'win32') {
-    throw new Error('当前 MVP 的安全凭据存储仅支持 Windows');
+    throw new Error('Windows DPAPI credential storage is supported only on Windows');
   }
 
   const script = [
@@ -222,7 +222,7 @@ export function saveCredentials(creds: CredentialStore): void {
       account: MACOS_KEYCHAIN_ACCOUNT
     };
   } else {
-    throw new Error('安全凭据存储平台检查失败');
+    throw new Error('Unsupported platform for credential storage');
   }
 
   try {
@@ -248,7 +248,7 @@ export function loadCredentials(): CredentialStore | null {
     const raw = fs.readFileSync(credentialsPath, 'utf-8');
     const payload = JSON.parse(raw) as EncryptedCredentialPayload;
     if (payload.version !== 2) {
-      throw new Error('不支持的旧版凭据格式，请重新运行 kindle setup');
+      throw new Error('Unsupported legacy credential format. Re-run kindle setup.');
     }
     if (payload.provider === 'windows-dpapi-current-user' && payload.data) {
       return JSON.parse(unprotectForCurrentWindowsUser(payload.data)) as CredentialStore;
@@ -261,7 +261,7 @@ export function loadCredentials(): CredentialStore | null {
     ) {
       return loadFromMacOSKeychain(macService);
     }
-    throw new Error('不支持的凭据格式，请重新运行 kindle setup');
+    throw new Error('Unsupported credential payload format. Re-run kindle setup.');
   } catch (err) {
     return null;
   }

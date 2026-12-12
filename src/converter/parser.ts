@@ -53,7 +53,7 @@ export async function parseInputFile(
   options?: { title?: string; author?: string; coverPath?: string; language?: string }
 ): Promise<ParsedDocument> {
   if (!fs.existsSync(filePath)) {
-    throw new Error(`输入文件不存在: ${filePath}`);
+    throw new Error(`Input file not found: ${filePath}`);
   }
 
   const ext = path.extname(filePath).toLowerCase();
@@ -61,7 +61,7 @@ export async function parseInputFile(
 
   let defaultTitle = options?.title || fileBaseName;
   const defaultAuthor = options?.author || 'Unknown';
-  const defaultLang = options?.language || 'zh-CN';
+  const defaultLang = options?.language || 'en';
 
   if (ext === '.epub') {
     return {
@@ -89,7 +89,7 @@ export async function parseInputFile(
   } else if (ext === '.html' || ext === '.htm') {
     bodyHtml = rawContent;
   } else {
-    throw new Error(`不支持的文件格式: ${ext}，请提供 .md, .txt, .html 或 .epub 文件。`);
+    throw new Error(`Unsupported file format: ${ext}. Provide a .md, .txt, .html, or .epub file.`);
   }
 
   // Clean HTML while preserving semantic formatting, tables, figures, and rules
@@ -192,7 +192,7 @@ function serializeChapterXhtml(
 
     if (!rawSrc) {
       if (alt) {
-        $img.replaceWith(`<span>[图片: ${escapeHtml(alt)}]</span>`);
+        $img.replaceWith(`<span>[Image: ${escapeHtml(alt)}]</span>`);
       } else {
         $img.remove();
       }
@@ -202,7 +202,7 @@ function serializeChapterXhtml(
     const isNonLocal = /^(https?:|data:|mailto:|ftp:|tel:|\/\/)/i.test(rawSrc);
     if (isNonLocal) {
       if (alt) {
-        $img.replaceWith(`<span>[图片: ${escapeHtml(alt)}]</span>`);
+        $img.replaceWith(`<span>[Image: ${escapeHtml(alt)}]</span>`);
       } else {
         $img.remove();
       }
@@ -219,7 +219,7 @@ function serializeChapterXhtml(
     const resolvedPath = path.resolve(baseDir, cleanSrc);
     if (!fs.existsSync(resolvedPath) || !fs.statSync(resolvedPath).isFile()) {
       if (alt) {
-        $img.replaceWith(`<span>[图片: ${escapeHtml(alt)}]</span>`);
+        $img.replaceWith(`<span>[Image: ${escapeHtml(alt)}]</span>`);
       } else {
         $img.remove();
       }
