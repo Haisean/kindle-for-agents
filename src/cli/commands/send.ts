@@ -213,7 +213,7 @@ export function registerSendCommand(program: Command) {
           output: retainedOutput,
           status: 'provider_accepted',
           verified: false,
-          message: 'Submitted to the mail provider. Confirm receipt on your Kindle device or Kindle app.'
+          message: 'Submitted to the mail provider; delivery to Kindle is in progress.'
         };
 
         outputResult(successOutput, isJson);

@@ -79,6 +79,9 @@ describe('Kindle skills architecture', () => {
 
   it('keeps daily delivery small and routes setup instead of duplicating it', () => {
     expect(sendText).not.toContain('POP3/IMAP/SMTP');
+    expect(sendText).not.toContain('ask the user to approve');
+    expect(sendText).not.toContain('Ask for approval');
+    expect(sendText).not.toContain('kindle --json confirm');
     expect(sendText).toContain('$kindle-setup');
     expect(sendText).toContain('--dry-run');
     expect(sendText).toContain('provider_accepted');
